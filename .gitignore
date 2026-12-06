@@ -1,0 +1,21 @@
+# Binaries & build outputs
+*.exe
+*.dll
+*.so
+*.dylib
+*.test
+*.out
+dist/
+build/
+
+# Profiling artifacts (keep markdown/JSON summaries)
+*.pprof
+benchmarks/results/k8s_rendered.yaml
+
+# Environment & IDE
+.env
+.env.*
+.vscode/
+.idea/
+*.swp
+.DS_Store
