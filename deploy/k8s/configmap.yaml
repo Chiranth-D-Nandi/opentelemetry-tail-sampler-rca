@@ -1,0 +1,29 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: tracepulse-config
+  namespace: tracepulse
+data:
+  MAX_BUFFER_MB: "128"
+  GOMEMLIMIT_MB: "220"
+  ASSEMBLY_WINDOW: "5s"
+  CLICKHOUSE_ADDR: "clickhouse.tracepulse.svc.cluster.local:9000"
+  CLICKHOUSE_DB: "default"
+  prometheus-alerts.yaml: |
+    groups:
+      - name: tracepulse-alerts
+        rules:
+          - alert: TracePulseHighShedRate
+            expr: rate(tracepulse_spans_shed_total[1m]) > 100
+            for: 2m
+            labels:
+              severity: warning
+            annotations:
+              summary: "TracePulse shedding healthy spans under burst load"
+          - alert: TracePulseCUSUMDriftDetected
+            expr: increase(tracepulse_tail_decisions_total{decision="RETAIN_CUSUM_DRIFT"}[5m]) > 10
+            for: 1m
+            labels:
+              severity: critical
+            annotations:
+              summary: "Sustained latency regime shift detected by CUSUM"
