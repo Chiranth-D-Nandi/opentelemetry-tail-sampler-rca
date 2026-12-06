@@ -1,0 +1,347 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TracePulse — Adaptive Tail-Sampling &amp; Critical-Path RCA</title>
+  <style>
+    :root {
+      --bg: #0b0f17;
+      --panel: #131a26;
+      --border: #232f44;
+      --text: #e6edf7;
+      --muted: #8b9bb4;
+      --accent: #38bdf8;
+      --ok: #22c55e;
+      --warn: #f59e0b;
+      --err: #ef4444;
+      --cp: #f97316;
+      --ai: #a855f7;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, monospace;
+      background: var(--bg);
+      color: var(--text);
+      font-size: 13px;
+    }
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 12px 20px;
+      border-bottom: 1px solid var(--border);
+      background: #0f1520;
+    }
+    header h1 { margin: 0; font-size: 16px; letter-spacing: 0.5px; color: var(--accent); }
+    .badge {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 4px;
+      font-size: 11px;
+      font-weight: 600;
+      background: #1e293b;
+      color: var(--text);
+    }
+    .badge.err { background: rgba(239,68,68,0.2); color: var(--err); }
+    .badge.ok { background: rgba(34,197,94,0.18); color: var(--ok); }
+    .badge.cp { background: rgba(249,115,22,0.2); color: var(--cp); }
+    .badge.ai { background: rgba(168,85,247,0.2); color: var(--ai); }
+    .grid-kpi {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+      gap: 10px;
+      padding: 14px 20px;
+    }
+    .kpi {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 10px 12px;
+    }
+    .kpi .label { color: var(--muted); font-size: 11px; text-transform: uppercase; }
+    .kpi .val { font-size: 20px; font-weight: 700; margin-top: 4px; }
+    .tabs {
+      display: flex;
+      gap: 8px;
+      padding: 0 20px;
+      border-bottom: 1px solid var(--border);
+    }
+    .tab {
+      padding: 10px 14px;
+      cursor: pointer;
+      color: var(--muted);
+      border-bottom: 2px solid transparent;
+    }
+    .tab.active { color: var(--accent); border-bottom-color: var(--accent); font-weight: 600; }
+    main { padding: 16px 20px; }
+    .panel {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 14px;
+      margin-bottom: 16px;
+    }
+    table { width: 100%; border-collapse: collapse; }
+    th, td {
+      text-align: left;
+      padding: 8px 10px;
+      border-bottom: 1px solid var(--border);
+    }
+    th { color: var(--muted); font-size: 11px; text-transform: uppercase; }
+    tr.clickable:hover { background: #192233; cursor: pointer; }
+    .filters { display: flex; gap: 8px; margin-bottom: 12px; flex-wrap: wrap; }
+    input, select, button {
+      background: #0f1520;
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 6px 10px;
+      border-radius: 4px;
+      font-size: 12px;
+    }
+    button { background: #1d4ed8; border-color: #2563eb; cursor: pointer; font-weight: 600; }
+    button:hover { background: #2563eb; }
+    .wf-row {
+      display: grid;
+      grid-template-columns: 240px 1fr 110px 90px;
+      gap: 10px;
+      align-items: center;
+      padding: 5px 0;
+      border-bottom: 1px solid #1a2333;
+    }
+    .wf-track { position: relative; height: 18px; background: #0d131d; border-radius: 3px; }
+    .wf-bar {
+      position: absolute;
+      height: 100%;
+      border-radius: 3px;
+      background: #3b82f6;
+      min-width: 3px;
+    }
+    .wf-bar.cp { background: var(--cp); box-shadow: 0 0 6px rgba(249,115,22,0.6); }
+    .wf-bar.err { background: var(--err); }
+    .hidden { display: none; }
+    svg { width: 100%; height: 340px; background: #0d131d; border-radius: 6px; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>TRACEPULSE // Adaptive Tail-Sampling &amp; Critical-Path RCA</h1>
+    <div>
+      <span id="status-pill" class="badge ok">LIVE</span>
+      <button onclick="refreshAll()" style="margin-left:8px;">Refresh</button>
+    </div>
+  </header>
+
+  <section class="grid-kpi">
+    <div class="kpi"><div class="label">Ingested Spans</div><div class="val" id="k-ingested">-</div></div>
+    <div class="kpi"><div class="label">Storage Savings</div><div class="val" id="k-savings">-</div></div>
+    <div class="kpi"><div class="label">Baseline Sample Rate</div><div class="val" id="k-rate">-</div></div>
+    <div class="kpi"><div class="label">Go Heap / Sys MB</div><div class="val" id="k-mem">-</div></div>
+    <div class="kpi"><div class="label">Trace Buffer MB</div><div class="val" id="k-buf">-</div></div>
+    <div class="kpi"><div class="label">ClickHouse Ratio</div><div class="val" id="k-ch">-</div></div>
+  </section>
+
+  <nav class="tabs">
+    <div class="tab active" onclick="showTab('incidents', this)">Root-Cause Incidents</div>
+    <div class="tab" onclick="showTab('traces', this)">Traces &amp; Critical Path</div>
+    <div class="tab" onclick="showTab('topology', this)">Service Topology</div>
+  </nav>
+
+  <main>
+    <section id="tab-incidents" class="panel">
+      <h3 style="margin-top:0;">Streaming Critical-Path Root-Cause Incidents</h3>
+      <table>
+        <thead>
+          <tr>
+            <th>Rank</th><th>Culprit Service</th><th>Operation</th><th>Type</th>
+            <th>Confidence</th><th>Self-Time Delta</th><th>Error Rate</th><th>Traces</th><th>Sample Trace</th>
+          </tr>
+        </thead>
+        <tbody id="incidents-body"><tr><td colspan="9" style="color:var(--muted);">Loading...</td></tr></tbody>
+      </table>
+    </section>
+
+    <section id="tab-traces" class="panel hidden">
+      <div class="filters">
+        <input id="f-svc" placeholder="Service (e.g. api-gateway)" />
+        <select id="f-status">
+          <option value="">All Status</option>
+          <option value="error">Errors Only</option>
+        </select>
+        <input id="f-minms" type="number" placeholder="Min Duration (ms)" style="width:140px;" />
+        <button onclick="loadTraces()">Search</button>
+      </div>
+      <table>
+        <thead>
+          <tr>
+            <th>Trace ID</th><th>Root Service</th><th>Operation</th><th>Duration</th>
+            <th>Spans</th><th>Errors</th><th>Sampling Decision</th><th>GenAI Model</th>
+          </tr>
+        </thead>
+        <tbody id="traces-body"></tbody>
+      </table>
+      <div id="waterfall-panel" class="panel hidden" style="margin-top:16px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;">
+          <h4 style="margin:0;">Span Waterfall &amp; Critical Path (<span id="wf-tid"></span>)</h4>
+          <span class="badge cp">Orange = Critical Path</span>
+        </div>
+        <div id="wf-rows" style="margin-top:10px;"></div>
+      </div>
+    </section>
+
+    <section id="tab-topology" class="panel hidden">
+      <h3 style="margin-top:0;">Live Service Dependency Graph</h3>
+      <svg id="topo-svg" viewBox="0 0 900 340"></svg>
+      <table style="margin-top:12px;">
+        <thead><tr><th>Source</th><th>Target</th><th>Requests</th><th>Errors</th><th>Error Rate</th><th>Max/P99 (ms)</th></tr></thead>
+        <tbody id="topo-body"></tbody>
+      </table>
+    </section>
+  </main>
+
+  <script>
+    function showTab(name, el) {
+      document.querySelectorAll('main > section').forEach(s => s.classList.add('hidden'));
+      document.getElementById('tab-' + name).classList.remove('hidden');
+      document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+      el.classList.add('active');
+    }
+
+    async function loadStats() {
+      const r = await fetch('/api/v1/stats/sampling');
+      const d = await r.json();
+      document.getElementById('k-ingested').textContent = (d.ingest?.ingested_spans ?? 0).toLocaleString();
+      document.getElementById('k-savings').textContent = (d.sampling?.storage_savings_pct ?? 0).toFixed(1) + '%';
+      document.getElementById('k-rate').textContent = ((d.sampling?.effective_baseline_rate ?? 0) * 100).toFixed(2) + '%';
+      document.getElementById('k-mem').textContent = (d.runtime?.heap_alloc_mb ?? 0).toFixed(1) + ' / ' + (d.runtime?.sys_mb ?? 0).toFixed(1);
+      document.getElementById('k-buf').textContent = ((d.buffer?.bytes ?? 0) / (1024*1024)).toFixed(2) + ' MB';
+      const ratio = d.storage?.compression_ratio ?? 1;
+      document.getElementById('k-ch').textContent = ratio.toFixed(2) + 'x (' + (d.storage?.backend ?? '-') + ')';
+    }
+
+    async function loadIncidents() {
+      const r = await fetch('/api/v1/incidents');
+      const list = (await r.json()).incidents || [];
+      const tb = document.getElementById('incidents-body');
+      if (list.length === 0) {
+        tb.innerHTML = '<tr><td colspan="9" style="color:var(--muted);">No active anomalies detected in sliding window.</td></tr>';
+        return;
+      }
+      tb.innerHTML = list.map((inc, i) => `
+        <tr>
+          <td>#${i+1}</td>
+          <td><strong>${inc.culprit_service}</strong></td>
+          <td>${inc.culprit_operation}</td>
+          <td><span class="badge ${inc.anomaly_type === 'GENAI_STALL' ? 'ai' : 'err'}">${inc.anomaly_type}</span></td>
+          <td>${(inc.confidence_score * 100).toFixed(1)}%</td>
+          <td>+${inc.self_time_delta_ms.toFixed(1)} ms</td>
+          <td>${(inc.error_rate * 100).toFixed(1)}%</td>
+          <td>${inc.anomalous_trace_count}</td>
+          <td>${inc.sample_trace_ids?.[0] ? `<a href="#" style="color:var(--accent)" onclick="inspectTrace('${inc.sample_trace_ids[0]}');return false;">${inc.sample_trace_ids[0].slice(0,12)}...</a>` : '-'}</td>
+        </tr>
+      `).join('');
+    }
+
+    async function loadTraces() {
+      const svc = encodeURIComponent(document.getElementById('f-svc').value.trim());
+      const st = encodeURIComponent(document.getElementById('f-status').value);
+      const minMs = encodeURIComponent(document.getElementById('f-minms').value);
+      const r = await fetch(`/api/v1/traces?service=${svc}&status=${st}&min_duration_ms=${minMs}&limit=40`);
+      const list = (await r.json()).traces || [];
+      const tb = document.getElementById('traces-body');
+      tb.innerHTML = list.map(t => `
+        <tr class="clickable" onclick="openWaterfall('${t.trace_id}')">
+          <td><code>${t.trace_id.slice(0,16)}...</code></td>
+          <td>${t.root_service}</td>
+          <td>${t.root_operation}</td>
+          <td>${t.duration_ms.toFixed(2)} ms</td>
+          <td>${t.span_count}</td>
+          <td>${t.error_count > 0 ? `<span class="badge err">${t.error_count}</span>` : '0'}</td>
+          <td><span class="badge">${t.sampling_decision}</span></td>
+          <td>${t.gen_ai_model ? `<span class="badge ai">${t.gen_ai_model}</span>` : '-'}</td>
+        </tr>
+      `).join('');
+    }
+
+    function inspectTrace(tid) {
+      showTab('traces', document.querySelectorAll('.tab')[1]);
+      openWaterfall(tid);
+    }
+
+    async function openWaterfall(tid) {
+      const r = await fetch('/api/v1/traces/' + tid);
+      const d = await r.json();
+      const spans = d.spans || [];
+      document.getElementById('wf-tid').textContent = tid;
+      document.getElementById('waterfall-panel').classList.remove('hidden');
+      if (spans.length === 0) return;
+
+      const minStart = Math.min(...spans.map(s => s.start_time_ns));
+      const maxEnd = Math.max(...spans.map(s => s.end_time_ns));
+      const total = Math.max(1, maxEnd - minStart);
+
+      document.getElementById('wf-rows').innerHTML = spans.map(s => {
+        const left = ((s.start_time_ns - minStart) / total) * 100;
+        const width = Math.max(0.8, (s.duration_ns / total) * 100);
+        const cls = s.status_code === 2 || s.http_status_code >= 500 ? 'err' : (s.on_critical_path ? 'cp' : '');
+        const selfMs = (s.exclusive_self_ns / 1e6).toFixed(2);
+        const durMs = (s.duration_ns / 1e6).toFixed(2);
+        return `
+          <div class="wf-row">
+            <div title="${s.service_name} :: ${s.operation_name}">
+              <strong>${s.service_name}</strong> <span style="color:var(--muted)">${s.operation_name}</span>
+            </div>
+            <div class="wf-track">
+              <div class="wf-bar ${cls}" style="left:${left}%;width:${width}%;"></div>
+            </div>
+            <div>${durMs} ms</div>
+            <div style="color:var(--muted)">self: ${selfMs}ms</div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    async function loadTopology() {
+      const r = await fetch('/api/v1/topology');
+      const edges = (await r.json()).edges || [];
+      document.getElementById('topo-body').innerHTML = edges.map(e => `
+        <tr>
+          <td>${e.source_service}</td><td>${e.target_service}</td>
+          <td>${e.request_count}</td><td>${e.error_count}</td>
+          <td>${(e.error_rate*100).toFixed(2)}%</td><td>${e.p99_ms.toFixed(2)}</td>
+        </tr>
+      `).join('');
+
+      const nodes = [...new Set(edges.flatMap(e => [e.source_service, e.target_service]))];
+      const svg = document.getElementById('topo-svg');
+      const pos = {};
+      nodes.forEach((n, i) => {
+        const angle = (2 * Math.PI * i) / Math.max(1, nodes.length);
+        pos[n] = { x: 450 + 300 * Math.cos(angle), y: 170 + 115 * Math.sin(angle) };
+      });
+      let html = '';
+      edges.forEach(e => {
+        const a = pos[e.source_service], b = pos[e.target_service];
+        const col = e.error_rate > 0.05 ? '#ef4444' : '#38bdf8';
+        html += `<line x1="${a.x}" y1="${a.y}" x2="${b.x}" y2="${b.y}" stroke="${col}" stroke-width="2" stroke-opacity="0.7" />`;
+      });
+      nodes.forEach(n => {
+        const p = pos[n];
+        html += `<circle cx="${p.x}" cy="${p.y}" r="22" fill="#131a26" stroke="#38bdf8" stroke-width="2" />`;
+        html += `<text x="${p.x}" y="${p.y+36}" fill="#e6edf7" font-size="11" text-anchor="middle">${n}</text>`;
+      });
+      svg.innerHTML = html;
+    }
+
+    function refreshAll() {
+      loadStats();
+      loadIncidents();
+      loadTraces();
+      loadTopology();
+    }
+    refreshAll();
+    setInterval(refreshAll, 5000);
+  </script>
+</body>
+</html>
