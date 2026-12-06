@@ -1,0 +1,370 @@
+﻿go : # github.com/tracepulse/tracepulse/internal/sampler
+At C:\Users\chiranth\Downloads\over\benchmarks\run_load_and_pprof.ps1:6 char:1
++ go build -gcflags="-m" ./internal/ingest ./internal/sampler 2>&1 | Ou ...
++ ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (# github.com/tr...nternal/sampler:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+internal\sampler/buffer.go:47:6: can inline NewTraceBuffer
+internal\sampler/buffer.go:68:6: can inline shardIndex
+internal\sampler/buffer.go:185:6: can inline (*TraceBuffer).Stats
+internal\sampler/sampler.go:30:6: can inline DefaultConfig
+internal\sampler/sampler.go:246:2: can inline (*Sampler).currentRate.deferwrap1
+internal\sampler/buffer.go:148:20: inlining call to atomic.(*Int64).Add
+internal\sampler/buffer.go:149:22: inlining call to atomic.(*Int64).Add
+internal\sampler/buffer.go:150:23: inlining call to atomic.(*Uint64).Add
+internal\sampler/buffer.go:154:21: inlining call to model.ReleaseSpan
+internal\sampler/buffer.go:75:30: inlining call to model.(*Span).EstimatedBytes
+internal\sampler/buffer.go:76:19: inlining call to shardIndex
+internal\sampler/buffer.go:79:12: inlining call to sync.(*Mutex).Lock
+internal\sampler/buffer.go:81:23: inlining call to atomic.(*Int64).Load
+internal\sampler/buffer.go:93:22: inlining call to atomic.(*Int64).Add
+internal\sampler/buffer.go:99:19: inlining call to atomic.(*Int64).Add
+internal\sampler/buffer.go:101:14: inlining call to model.(*Span).IsRoot
+internal\sampler/buffer.go:105:15: inlining call to model.(*Span).IsError
+internal\sampler/buffer.go:114:14: inlining call to sync.(*Mutex).Unlock
+internal\sampler/buffer.go:79:12: inlining call to sync.(*Mutex).Lock
+internal\sampler/buffer.go:114:14: inlining call to sync.(*Mutex).Unlock
+internal\sampler/buffer.go:166:13: inlining call to sync.(*Mutex).Lock
+internal\sampler/buffer.go:174:22: inlining call to atomic.(*Int64).Add
+internal\sampler/buffer.go:175:24: inlining call to atomic.(*Int64).Add
+internal\sampler/buffer.go:179:15: inlining call to sync.(*Mutex).Unlock
+internal\sampler/buffer.go:166:13: inlining call to sync.(*Mutex).Lock
+internal\sampler/buffer.go:179:15: inlining call to sync.(*Mutex).Unlock
+internal\sampler/buffer.go:186:27: inlining call to atomic.(*Int64).Load
+internal\sampler/buffer.go:186:51: inlining call to atomic.(*Int64).Load
+internal\sampler/buffer.go:186:76: inlining call to atomic.(*Uint64).Load
+internal\sampler/sampler.go:95:20: inlining call to promauto.With
+internal\sampler/sampler.go:191:16: inlining call to model.(*Span).IsError
+internal\sampler/sampler.go:194:15: inlining call to model.(*Span).IsRoot
+internal\sampler/sampler.go:232:27: inlining call to math.Max
+internal\sampler/sampler.go:245:15: inlining call to sync.(*Mutex).Lock
+internal\sampler/sampler.go:249:43: inlining call to time.Duration.Seconds
+internal\sampler/sampler.go:254:30: inlining call to math.Max
+internal\sampler/sampler.go:245:15: inlining call to sync.(*Mutex).Lock
+internal\sampler/sampler.go:246:23: inlining call to sync.(*Mutex).Unlock
+internal\sampler/sampler.go:246:23: inlining call to sync.(*Mutex).Unlock
+internal\sampler/sampler.go:268:21: inlining call to atomic.(*Uint64).Add
+internal\sampler/sampler.go:269:20: inlining call to atomic.(*Uint64).Add
+internal\sampler/sampler.go:271:19: inlining call to atomic.(*Uint64).Add
+internal\sampler/sampler.go:273:14: inlining call to sync.(*Mutex).Lock
+internal\sampler/sampler.go:275:16: inlining call to sync.(*Mutex).Unlock
+internal\sampler/sampler.go:273:14: inlining call to sync.(*Mutex).Lock
+internal\sampler/sampler.go:275:16: inlining call to sync.(*Mutex).Unlock
+internal\sampler/sampler.go:125:18: inlining call to atomic.(*Uint64).Add
+internal\sampler/sampler.go:126:17: inlining call to atomic.(*Uint64).Add
+internal\sampler/sampler.go:137:16: inlining call to model.(*Span).IsRoot
+internal\sampler/sampler.go:140:80: inlining call to model.(*Span).IsError
+internal\sampler/sampler.go:281:28: inlining call to atomic.(*Uint64).Load
+internal\sampler/sampler.go:282:29: inlining call to atomic.(*Uint64).Load
+internal\sampler/sampler.go:283:28: inlining call to atomic.(*Uint64).Load
+internal\sampler/sampler.go:284:27: inlining call to atomic.(*Uint64).Load
+internal\sampler/sampler.go:285:28: inlining call to atomic.(*Uint64).Load
+internal\sampler/sampler.go:292:15: inlining call to sync.(*Mutex).Lock
+internal\sampler/sampler.go:294:17: inlining call to sync.(*Mutex).Unlock
+internal\sampler/sampler.go:296:14: inlining call to sync.(*Mutex).Lock
+internal\sampler/sampler.go:301:16: inlining call to sync.(*Mutex).Unlock
+internal\sampler/sampler.go:310:35: inlining call to math.Round
+internal\sampler/sampler.go:292:15: inlining call to sync.(*Mutex).Lock
+internal\sampler/sampler.go:294:17: inlining call to sync.(*Mutex).Unlock
+internal\sampler/sampler.go:296:14: inlining call to sync.(*Mutex).Lock
+internal\sampler/sampler.go:301:16: inlining call to sync.(*Mutex).Unlock
+internal\sampler/sampler.go:310:35: inlining call to math.Float64bits
+internal\sampler/sampler.go:310:35: inlining call to math.Float64frombits
+<autogenerated>:1: inlining call to reflect.flag.kind
+<autogenerated>:1: inlining call to reflect.flag.kind
+<autogenerated>:1: inlining call to reflect.flag.mustBe
+<autogenerated>:1: inlining call to reflect.flag.kind
+<autogenerated>:1: inlining call to reflect.flag.mustBe
+<autogenerated>:1: inlining call to reflect.flag.kind
+<autogenerated>:1: inlining call to reflect.flag.mustBeAssignable
+<autogenerated>:1: inlining call to reflect.flag.mustBeAssignable
+<autogenerated>:1: inlining call to reflect.flag.mustBeExported
+<autogenerated>:1: inlining call to reflect.flag.mustBeExported
+<autogenerated>:1: inlining call to reflect.flag.ro
+<autogenerated>:1: inlining call to reflect.flag.ro
+<autogenerated>:1: inlining call to sync.(*poolDequeue).pack
+<autogenerated>:1: inlining call to sync.(*poolDequeue).unpack
+internal\sampler/buffer.go:57:8: &TraceBuffer{...} escapes to heap
+internal\sampler/buffer.go:63:30: make(map[[16]byte]*TraceEntry, 64) escapes to heap
+internal\sampler/buffer.go:119:7: tb does not escape
+internal\sampler/buffer.go:119:44: leaking param content: sh
+internal\sampler/buffer.go:74:7: leaking param: tb
+internal\sampler/buffer.go:74:28: leaking param: sp
+internal\sampler/buffer.go:74:44: leaking param: now
+internal\sampler/buffer.go:87:11: &TraceEntry{...} escapes to heap
+internal\sampler/buffer.go:89:19: make([]*model.Span, 0, 8) escapes to heap
+internal\sampler/buffer.go:96:22: append escapes to heap
+internal\sampler/buffer.go:162:7: leaking param: tb
+internal\sampler/buffer.go:162:35: now does not escape
+internal\sampler/buffer.go:176:19: append escapes to heap
+internal\sampler/buffer.go:185:7: tb does not escape
+internal\sampler/sampler.go:79:29: leaking param: tbl
+internal\sampler/sampler.go:79:48: leaking param: tracker
+internal\sampler/sampler.go:79:72: leaking param: rcaAgg
+internal\sampler/sampler.go:79:104: leaking param: reg
+internal\sampler/sampler.go:96:9: &Sampler{...} escapes to heap
+internal\sampler/sampler.go:103:22: make(map[model.SamplingDecision]uint64) escapes to heap
+internal\sampler/sampler.go:107:14: []string{...} escapes to heap
+internal\sampler/sampler.go:183:7: leaking param content: s
+internal\sampler/sampler.go:183:33: spans does not escape
+internal\sampler/sampler.go:184:18: make(map[[2]uint32]int, len(spans)) does not escape
+internal\sampler/sampler.go:244:7: leaking param: s
+internal\sampler/sampler.go:244:31: leaking param: now
+internal\sampler/sampler.go:266:7: leaking param: s
+internal\sampler/sampler.go:266:34: leaking param: d
+internal\sampler/sampler.go:276:33: ... argument does not escape
+internal\sampler/sampler.go:118:7: leaking param: s
+internal\sampler/sampler.go:118:33: leaking param content: entry
+internal\sampler/sampler.go:118:52: leaking param: now
+internal\sampler/sampler.go:169:17: make([]model.SpanRecord, 0, n) escapes to heap
+internal\sampler/sampler.go:177:19: append escapes to heap
+internal\sampler/sampler.go:280:7: leaking param: s
+internal\sampler/sampler.go:297:12: make(map[string]uint64, len(s.decisions)) escapes to heap
+<autogenerated>:1: &reflect.ValueError{...} escapes to heap
+<autogenerated>:1: &reflect.ValueError{...} escapes to heap
+# github.com/tracepulse/tracepulse/internal/ingest
+internal\ingest/otlp.go:38:9: can inline NewOTLPReceiver.func1
+internal\ingest/otlp.go:32:6: can inline NewOTLPReceiver
+internal\ingest/ringbuf.go:95:4: can inline (*RingBuffer).Push.deferwrap1
+internal\ingest/ringbuf.go:146:6: can inline (*RingBuffer).FillRatio
+internal\ingest/otlp.go:80:8: can inline (*OTLPReceiver).ServeHTTP.func1
+internal\ingest/ringbuf.go:19:6: can inline BackpressurePolicy.String
+internal\ingest/ringbuf.go:47:6: can inline NewRingBuffer
+internal\ingest/ringbuf.go:119:6: can inline (*RingBuffer).Pop
+internal\ingest/ringbuf.go:156:6: can inline (*RingBuffer).Stats
+C:\Program Files\Go\src\sync\atomic\type.go:67:6: can inline atomic.(*Pointer[go.shape.struct { sync.poolDequeue; 
+sync.next sync/atomic.Pointer[sync.poolChainElt]; sync.prev sync/atomic.Pointer[sync.poolChainElt] }]).CompareAndSwap
+C:\Program Files\Go\src\sync\atomic\type.go:64:6: can inline atomic.(*Pointer[go.shape.struct { sync.poolDequeue; 
+sync.next sync/atomic.Pointer[sync.poolChainElt]; sync.prev sync/atomic.Pointer[sync.poolChainElt] }]).Swap
+C:\Program Files\Go\src\sync\atomic\type.go:61:6: can inline atomic.(*Pointer[go.shape.struct { sync.poolDequeue; 
+sync.next sync/atomic.Pointer[sync.poolChainElt]; sync.prev sync/atomic.Pointer[sync.poolChainElt] }]).Store
+C:\Program Files\Go\src\sync\atomic\type.go:58:6: can inline atomic.(*Pointer[go.shape.struct { sync.poolDequeue; 
+sync.next sync/atomic.Pointer[sync.poolChainElt]; sync.prev sync/atomic.Pointer[sync.poolChainElt] }]).Load
+C:\Program Files\Go\src\sync\atomic\type.go:67:6: can inline atomic.(*Pointer[sync.poolChainElt]).CompareAndSwap
+C:\Program Files\Go\src\sync\atomic\type.go:64:6: can inline atomic.(*Pointer[sync.poolChainElt]).Swap
+C:\Program Files\Go\src\sync\atomic\type.go:61:6: can inline atomic.(*Pointer[sync.poolChainElt]).Store
+C:\Program Files\Go\src\sync\atomic\type.go:58:6: can inline atomic.(*Pointer[sync.poolChainElt]).Load
+internal\ingest/metrics.go:21:20: inlining call to promauto.With
+internal\ingest/naive_baseline.go:33:27: inlining call to v1.(*ResourceSpans).GetResource
+internal\ingest/naive_baseline.go:35:17: inlining call to v1.(*KeyValue).GetKey
+internal\ingest/naive_baseline.go:36:23: inlining call to v1.(*KeyValue).GetValue
+internal\ingest/naive_baseline.go:36:40: inlining call to v1.(*AnyValue).GetStringValue
+internal\ingest/naive_baseline.go:41:38: inlining call to v1.(*ResourceSpans).GetScopeSpans
+internal\ingest/naive_baseline.go:42:35: inlining call to v1.(*ScopeSpans).GetSpans
+internal\ingest/naive_baseline.go:43:59: inlining call to v1.(*Span).GetAttributes
+internal\ingest/naive_baseline.go:44:41: inlining call to v1.(*Span).GetAttributes
+internal\ingest/naive_baseline.go:45:22: inlining call to v1.(*KeyValue).GetValue
+internal\ingest/naive_baseline.go:46:30: inlining call to v1.(*AnyValue).GetStringValue
+internal\ingest/naive_baseline.go:47:22: inlining call to v1.(*KeyValue).GetKey
+internal\ingest/naive_baseline.go:48:35: inlining call to v1.(*AnyValue).GetIntValue
+internal\ingest/naive_baseline.go:49:22: inlining call to v1.(*KeyValue).GetKey
+internal\ingest/naive_baseline.go:49:45: inlining call to strconv.FormatInt
+internal\ingest/naive_baseline.go:54:27: inlining call to v1.(*Span).GetStatus
+internal\ingest/naive_baseline.go:55:29: inlining call to v1.(*Status).GetCode
+internal\ingest/naive_baseline.go:56:25: inlining call to v1.(*Status).GetMessage
+internal\ingest/naive_baseline.go:59:54: inlining call to v1.(*Span).GetTraceId
+internal\ingest/naive_baseline.go:59:39: inlining call to hex.EncodeToString
+internal\ingest/naive_baseline.go:60:53: inlining call to v1.(*Span).GetSpanId
+internal\ingest/naive_baseline.go:60:39: inlining call to hex.EncodeToString
+internal\ingest/naive_baseline.go:61:59: inlining call to v1.(*Span).GetParentSpanId
+internal\ingest/naive_baseline.go:61:39: inlining call to hex.EncodeToString
+internal\ingest/naive_baseline.go:63:32: inlining call to v1.(*Span).GetName
+internal\ingest/naive_baseline.go:64:51: inlining call to v1.(*Span).GetStartTimeUnixNano
+internal\ingest/naive_baseline.go:65:49: inlining call to v1.(*Span).GetEndTimeUnixNano
+internal\ingest/naive_baseline.go:66:49: inlining call to v1.(*Span).GetEndTimeUnixNano
+internal\ingest/naive_baseline.go:66:78: inlining call to v1.(*Span).GetStartTimeUnixNano
+internal\ingest/naive_baseline.go:36:40: inlining call to v1.(*AnyValue).GetValue
+internal\ingest/naive_baseline.go:46:30: inlining call to v1.(*AnyValue).GetValue
+internal\ingest/naive_baseline.go:48:35: inlining call to v1.(*AnyValue).GetValue
+internal\ingest/naive_baseline.go:59:39: inlining call to hex.EncodedLen
+internal\ingest/naive_baseline.go:59:39: inlining call to hex.Encode
+internal\ingest/naive_baseline.go:60:39: inlining call to hex.EncodedLen
+internal\ingest/naive_baseline.go:60:39: inlining call to hex.Encode
+internal\ingest/naive_baseline.go:61:39: inlining call to hex.EncodedLen
+internal\ingest/naive_baseline.go:61:39: inlining call to hex.Encode
+internal\ingest/otlp.go:305:27: inlining call to strconv.FormatInt
+internal\ingest/otlp.go:307:29: inlining call to strconv.FormatFloat
+internal\ingest/otlp.go:220:36: inlining call to v1.(*Span).GetTraceId
+internal\ingest/otlp.go:221:34: inlining call to v1.(*Span).GetSpanId
+internal\ingest/otlp.go:222:46: inlining call to v1.(*Span).GetParentSpanId
+internal\ingest/otlp.go:225:46: inlining call to v1.(*Span).GetName
+internal\ingest/otlp.go:226:49: inlining call to v1.(*Span).GetStartTimeUnixNano
+internal\ingest/otlp.go:227:45: inlining call to v1.(*Span).GetEndTimeUnixNano
+internal\ingest/otlp.go:231:29: inlining call to v1.(*Span).GetKind
+internal\ingest/otlp.go:233:24: inlining call to v1.(*Span).GetStatus
+internal\ingest/otlp.go:234:42: inlining call to v1.(*Status).GetCode
+internal\ingest/otlp.go:236:36: inlining call to v1.(*Status).GetMessage
+internal\ingest/otlp.go:240:38: inlining call to v1.(*Span).GetAttributes
+internal\ingest/otlp.go:241:17: inlining call to v1.(*KeyValue).GetKey
+internal\ingest/otlp.go:242:19: inlining call to v1.(*KeyValue).GetValue
+internal\ingest/otlp.go:245:49: inlining call to v1.(*AnyValue).GetStringValue
+internal\ingest/otlp.go:247:26: inlining call to v1.(*AnyValue).GetIntValue
+internal\ingest/otlp.go:251:21: inlining call to v1.(*AnyValue).GetBoolValue
+internal\ingest/otlp.go:256:56: inlining call to v1.(*AnyValue).GetStringValue
+internal\ingest/otlp.go:259:55: inlining call to v1.(*AnyValue).GetStringValue
+internal\ingest/otlp.go:262:40: inlining call to v1.(*AnyValue).GetIntValue
+internal\ingest/otlp.go:265:41: inlining call to v1.(*AnyValue).GetIntValue
+internal\ingest/otlp.go:269:26: inlining call to v1.(*AnyValue).GetIntValue
+internal\ingest/otlp.go:271:36: inlining call to v1.(*AnyValue).GetDoubleValue
+internal\ingest/otlp.go:276:29: inlining call to v1.(*AnyValue).GetArrayValue
+internal\ingest/otlp.go:277:75: inlining call to v1.(*AnyValue).GetStringValue
+internal\ingest/otlp.go:278:36: inlining call to v1.(*AnyValue).GetStringValue
+internal\ingest/otlp.go:283:49: inlining call to v1.(*AnyValue).GetIntValue
+internal\ingest/otlp.go:286:50: inlining call to v1.(*AnyValue).GetIntValue
+internal\ingest/otlp.go:289:15: inlining call to model.(*Span).AddAttr
+internal\ingest/otlp.go:245:49: inlining call to v1.(*AnyValue).GetValue
+internal\ingest/otlp.go:247:26: inlining call to v1.(*AnyValue).GetValue
+internal\ingest/otlp.go:251:21: inlining call to v1.(*AnyValue).GetValue
+internal\ingest/otlp.go:256:56: inlining call to v1.(*AnyValue).GetValue
+internal\ingest/otlp.go:259:55: inlining call to v1.(*AnyValue).GetValue
+internal\ingest/otlp.go:262:40: inlining call to v1.(*AnyValue).GetValue
+internal\ingest/otlp.go:265:41: inlining call to v1.(*AnyValue).GetValue
+internal\ingest/otlp.go:269:26: inlining call to v1.(*AnyValue).GetValue
+internal\ingest/otlp.go:271:36: inlining call to v1.(*AnyValue).GetValue
+internal\ingest/otlp.go:276:29: inlining call to v1.(*AnyValue).GetValue
+internal\ingest/otlp.go:277:75: inlining call to v1.(*AnyValue).GetValue
+internal\ingest/otlp.go:278:36: inlining call to v1.(*AnyValue).GetValue
+internal\ingest/otlp.go:283:49: inlining call to v1.(*AnyValue).GetValue
+internal\ingest/otlp.go:286:50: inlining call to v1.(*AnyValue).GetValue
+internal\ingest/ringbuf.go:67:21: inlining call to model.(*Span).IsError
+internal\ingest/ringbuf.go:72:18: inlining call to atomic.(*Uint64).Add
+internal\ingest/ringbuf.go:78:19: inlining call to atomic.(*Uint64).Add
+internal\ingest/ringbuf.go:81:15: inlining call to atomic.(*Uint64).Add
+internal\ingest/ringbuf.go:91:18: inlining call to atomic.(*Uint64).Add
+internal\ingest/ringbuf.go:98:19: inlining call to atomic.(*Uint64).Add
+internal\ingest/ringbuf.go:101:15: inlining call to atomic.(*Uint64).Add
+internal\ingest/ringbuf.go:108:18: inlining call to atomic.(*Uint64).Add
+internal\ingest/ringbuf.go:111:14: inlining call to atomic.(*Uint64).Add
+internal\ingest/ringbuf.go:95:20: inlining call to time.(*Timer).Stop
+internal\ingest/otlp.go:166:27: inlining call to v1.(*ResourceSpans).GetResource
+internal\ingest/otlp.go:168:17: inlining call to v1.(*KeyValue).GetKey
+internal\ingest/otlp.go:169:41: inlining call to v1.(*KeyValue).GetValue
+internal\ingest/otlp.go:169:58: inlining call to v1.(*AnyValue).GetStringValue
+internal\ingest/otlp.go:178:38: inlining call to v1.(*ResourceSpans).GetScopeSpans
+internal\ingest/otlp.go:179:35: inlining call to v1.(*ScopeSpans).GetSpans
+internal\ingest/otlp.go:180:28: inlining call to model.AcquireSpan
+internal\ingest/otlp.go:185:23: inlining call to model.ReleaseSpan
+internal\ingest/otlp.go:169:58: inlining call to v1.(*AnyValue).GetValue
+internal\ingest/otlp.go:49:67: inlining call to v1.(*ExportTraceServiceRequest).GetResourceSpans
+internal\ingest/otlp.go:57:48: inlining call to (*RingBuffer).FillRatio
+internal\ingest/otlp.go:58:60: inlining call to time.Duration.Seconds
+internal\ingest/otlp.go:87:27: inlining call to io.LimitReader
+internal\ingest/otlp.go:96:22: inlining call to http.Header.Get
+internal\ingest/otlp.go:97:21: inlining call to strings.Contains
+internal\ingest/otlp.go:98:28: inlining call to protojson.Unmarshal
+internal\ingest/otlp.go:107:71: inlining call to v1.(*ExportTraceServiceRequest).GetResourceSpans
+internal\ingest/otlp.go:115:48: inlining call to (*RingBuffer).FillRatio
+internal\ingest/otlp.go:116:60: inlining call to time.Duration.Seconds
+internal\ingest/otlp.go:128:21: inlining call to strings.Contains
+internal\ingest/otlp.go:130:17: inlining call to http.Header.Set
+internal\ingest/otlp.go:133:17: inlining call to http.Header.Set
+internal\ingest/otlp.go:97:21: inlining call to strings.Index
+internal\ingest/otlp.go:98:28: inlining call to protojson.UnmarshalOptions.Unmarshal
+internal\ingest/otlp.go:128:21: inlining call to strings.Index
+internal\ingest/otlp.go:130:17: inlining call to textproto.MIMEHeader.Set
+internal\ingest/otlp.go:133:17: inlining call to textproto.MIMEHeader.Set
+internal\ingest/otlp.go:200:27: inlining call to v1.(*ResourceSpans).GetResource
+internal\ingest/otlp.go:202:17: inlining call to v1.(*KeyValue).GetKey
+internal\ingest/otlp.go:203:41: inlining call to v1.(*KeyValue).GetValue
+internal\ingest/otlp.go:203:58: inlining call to v1.(*AnyValue).GetStringValue
+internal\ingest/otlp.go:208:38: inlining call to v1.(*ResourceSpans).GetScopeSpans
+internal\ingest/otlp.go:209:35: inlining call to v1.(*ScopeSpans).GetSpans
+internal\ingest/otlp.go:210:28: inlining call to model.AcquireSpan
+internal\ingest/otlp.go:203:58: inlining call to v1.(*AnyValue).GetValue
+internal\ingest/ringbuf.go:157:24: inlining call to atomic.(*Uint64).Load
+internal\ingest/ringbuf.go:157:39: inlining call to atomic.(*Uint64).Load
+C:\Program Files\Go\src\sync\atomic\type.go:67:6: inlining call to atomic.(*Pointer[go.shape.struct { 
+sync.poolDequeue; sync.next sync/atomic.Pointer[sync.poolChainElt]; sync.prev sync/atomic.Pointer[sync.poolChainElt] 
+}]).CompareAndSwap
+C:\Program Files\Go\src\sync\atomic\type.go:64:6: inlining call to atomic.(*Pointer[go.shape.struct { 
+sync.poolDequeue; sync.next sync/atomic.Pointer[sync.poolChainElt]; sync.prev sync/atomic.Pointer[sync.poolChainElt] 
+}]).Swap
+C:\Program Files\Go\src\sync\atomic\type.go:61:6: inlining call to atomic.(*Pointer[go.shape.struct { 
+sync.poolDequeue; sync.next sync/atomic.Pointer[sync.poolChainElt]; sync.prev sync/atomic.Pointer[sync.poolChainElt] 
+}]).Store
+C:\Program Files\Go\src\sync\atomic\type.go:58:6: inlining call to atomic.(*Pointer[go.shape.struct { 
+sync.poolDequeue; sync.next sync/atomic.Pointer[sync.poolChainElt]; sync.prev sync/atomic.Pointer[sync.poolChainElt] 
+}]).Load
+<autogenerated>:1: inlining call to BackpressurePolicy.String
+<autogenerated>:1: inlining call to v1.UnimplementedTraceServiceServer.mustEmbedUnimplementedTraceServiceServer
+<autogenerated>:1: inlining call to v1.UnimplementedTraceServiceServer.mustEmbedUnimplementedTraceServiceServer
+<autogenerated>:1: inlining call to sync.(*poolDequeue).pack
+<autogenerated>:1: inlining call to sync.(*poolDequeue).unpack
+<autogenerated>:1: inlining call to reflect.flag.kind
+<autogenerated>:1: inlining call to reflect.flag.kind
+<autogenerated>:1: inlining call to reflect.flag.mustBe
+<autogenerated>:1: inlining call to reflect.flag.kind
+<autogenerated>:1: inlining call to reflect.flag.mustBe
+<autogenerated>:1: inlining call to reflect.flag.kind
+<autogenerated>:1: inlining call to reflect.flag.mustBeAssignable
+<autogenerated>:1: inlining call to reflect.flag.mustBeAssignable
+<autogenerated>:1: inlining call to reflect.flag.mustBeExported
+<autogenerated>:1: inlining call to reflect.flag.mustBeExported
+<autogenerated>:1: inlining call to reflect.flag.ro
+<autogenerated>:1: inlining call to reflect.flag.ro
+internal\ingest/metrics.go:17:17: leaking param: reg
+internal\ingest/metrics.go:22:9: &Metrics{...} escapes to heap
+internal\ingest/metrics.go:38:22: []float64{...} escapes to heap
+internal\ingest/naive_baseline.go:29:31: leaking param content: rss
+internal\ingest/naive_baseline.go:43:18: make(map[string]string, len(~r0)) escapes to heap
+internal\ingest/naive_baseline.go:58:23: &NaiveSpan{...} escapes to heap
+internal\ingest/naive_baseline.go:59:39: make([]byte, ~r0) does not escape
+internal\ingest/naive_baseline.go:59:39: string(hex.dst) escapes to heap
+internal\ingest/naive_baseline.go:60:39: make([]byte, ~r0) does not escape
+internal\ingest/naive_baseline.go:60:39: string(hex.dst) escapes to heap
+internal\ingest/naive_baseline.go:61:39: make([]byte, ~r0) does not escape
+internal\ingest/naive_baseline.go:61:39: string(hex.dst) escapes to heap
+internal\ingest/naive_baseline.go:58:17: append escapes to heap
+internal\ingest/otlp.go:39:5: moved to heap: b
+internal\ingest/otlp.go:39:14: make([]byte, 0, 32768) escapes to heap
+internal\ingest/otlp.go:32:22: leaking param: tbl
+internal\ingest/otlp.go:32:41: leaking param: ring
+internal\ingest/otlp.go:32:59: leaking param: metrics
+internal\ingest/otlp.go:33:9: &OTLPReceiver{...} escapes to heap
+internal\ingest/otlp.go:38:9: func literal escapes to heap
+internal\ingest/otlp.go:297:23: leaking param: v to result ~r0 level=2
+internal\ingest/otlp.go:219:7: leaking param content: r
+internal\ingest/otlp.go:219:39: leaking param content: raw
+internal\ingest/otlp.go:219:75: sp does not escape
+internal\ingest/ringbuf.go:66:7: r does not escape
+internal\ingest/ringbuf.go:66:27: leaking param: s
+internal\ingest/ringbuf.go:95:20: "time: Stop called on uninitialized Timer" escapes to heap
+internal\ingest/otlp.go:163:7: leaking param content: r
+internal\ingest/otlp.go:163:45: leaking param content: rss
+internal\ingest/otlp.go:47:7: leaking param content: r
+internal\ingest/otlp.go:47:31: ctx does not escape
+internal\ingest/otlp.go:47:52: leaking param content: req
+internal\ingest/otlp.go:60:10: &v1.ExportTraceServiceResponse{} escapes to heap
+internal\ingest/otlp.go:62:25: &v1.ExportTracePartialSuccess{...} escapes to heap
+internal\ingest/otlp.go:139:18: leaking param: r
+internal\ingest/otlp.go:139:31: leaking param: dst
+internal\ingest/otlp.go:146:17: make([]byte, len(dst), newCap) escapes to heap
+internal\ingest/otlp.go:71:7: leaking param: r
+internal\ingest/otlp.go:71:34: leaking param: w
+internal\ingest/otlp.go:71:57: leaking param content: req
+internal\ingest/otlp.go:95:6: moved to heap: otlpReq
+internal\ingest/otlp.go:80:8: func literal does not escape
+internal\ingest/otlp.go:87:27: &io.LimitedReader{...} escapes to heap
+internal\ingest/otlp.go:119:10: &v1.ExportTraceServiceResponse{} escapes to heap
+internal\ingest/otlp.go:121:25: &v1.ExportTracePartialSuccess{...} escapes to heap
+internal\ingest/otlp.go:130:17: []string{...} escapes to heap
+internal\ingest/otlp.go:133:17: []string{...} escapes to heap
+internal\ingest/otlp.go:196:7: leaking param content: r
+internal\ingest/otlp.go:196:50: leaking param content: rss
+internal\ingest/otlp.go:196:80: leaking param content: dst
+internal\ingest/otlp.go:196:80: leaking param: dst to result ~r0 level=0
+internal\ingest/otlp.go:212:17: append escapes to heap
+internal\ingest/ringbuf.go:56:9: &RingBuffer{...} escapes to heap
+internal\ingest/ringbuf.go:119:7: r does not escape
+internal\ingest/ringbuf.go:119:26: stopCh does not escape
+internal\ingest/ringbuf.go:146:7: r does not escape
+internal\ingest/ringbuf.go:156:7: r does not escape
+<autogenerated>:1: &reflect.ValueError{...} escapes to heap
+<autogenerated>:1: &reflect.ValueError{...} escapes to heap
+internal\ingest/naive_baseline.go:59:39: index bounds check elided
+internal\ingest/naive_baseline.go:59:39: index bounds check elided
+internal\ingest/naive_baseline.go:60:39: index bounds check elided
+internal\ingest/naive_baseline.go:60:39: index bounds check elided
+internal\ingest/naive_baseline.go:61:39: index bounds check elided
+internal\ingest/naive_baseline.go:61:39: index bounds check elided

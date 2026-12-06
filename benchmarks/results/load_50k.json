@@ -1,0 +1,15 @@
+{
+  "target_spans_per_sec": 55000,
+  "duration_sec": 8.001725,
+  "total_spans_sent": 434400,
+  "total_spans_shed": 0,
+  "achieved_sps": 54288.29408658758,
+  "rpc_latency_p50_ms": 0.982,
+  "rpc_latency_p95_ms": 1.653,
+  "rpc_latency_p99_ms": 2.376,
+  "server_heap_alloc_mb": 28.416786193847656,
+  "server_sys_mb": 68.77562713623047,
+  "server_num_gc": 26,
+  "server_gc_pause_total_ms": 7.0474,
+  "storage_savings_pct": 98.22
+}

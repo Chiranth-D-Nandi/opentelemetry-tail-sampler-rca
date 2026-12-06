@@ -1,0 +1,71 @@
+{
+  "timestamp": "2026-12-06T18:35:38Z",
+  "scenarios": [
+    {
+      "scenario": "db_latency_spike",
+      "expected_culprit": "inventory-db",
+      "predicted_top1_culprit": "inventory-db",
+      "top1_correct": true,
+      "anomaly_type": "LATENCY_SPIKE",
+      "confidence_score": 0.783,
+      "faulty_traces_injected": 25,
+      "faulty_traces_retained": 25,
+      "fault_recall_pct": 100,
+      "head_5pct_recall_pct": 4
+    },
+    {
+      "scenario": "payment_error_burst",
+      "expected_culprit": "payment-service",
+      "predicted_top1_culprit": "payment-service",
+      "top1_correct": true,
+      "anomaly_type": "ERROR_BURST",
+      "confidence_score": 0.72,
+      "faulty_traces_injected": 11,
+      "faulty_traces_retained": 11,
+      "fault_recall_pct": 100,
+      "head_5pct_recall_pct": 0
+    },
+    {
+      "scenario": "retry_storm",
+      "expected_culprit": "payment-service",
+      "predicted_top1_culprit": "payment-service",
+      "top1_correct": true,
+      "anomaly_type": "RETRY_STORM",
+      "confidence_score": 0.648,
+      "faulty_traces_injected": 25,
+      "faulty_traces_retained": 25,
+      "fault_recall_pct": 100,
+      "head_5pct_recall_pct": 8
+    },
+    {
+      "scenario": "cascading_timeout",
+      "expected_culprit": "inventory-db",
+      "predicted_top1_culprit": "inventory-db",
+      "top1_correct": true,
+      "anomaly_type": "ERROR_BURST",
+      "confidence_score": 0.777,
+      "faulty_traces_injected": 25,
+      "faulty_traces_retained": 25,
+      "fault_recall_pct": 100,
+      "head_5pct_recall_pct": 4
+    },
+    {
+      "scenario": "genai_prefill_stall",
+      "expected_culprit": "ai-advisor",
+      "predicted_top1_culprit": "ai-advisor",
+      "top1_correct": true,
+      "anomaly_type": "GENAI_STALL",
+      "confidence_score": 0.717,
+      "faulty_traces_injected": 25,
+      "faulty_traces_retained": 25,
+      "fault_recall_pct": 100,
+      "head_5pct_recall_pct": 4
+    }
+  ],
+  "overall_top1_precision_pct": 100,
+  "overall_fault_recall_pct": 100,
+  "head_5pct_recall_pct": 4.504504504504505,
+  "total_spans_evaluated": 3230,
+  "total_spans_retained": 181,
+  "storage_savings_pct": 94.4
+}
