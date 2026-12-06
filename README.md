@@ -6,6 +6,12 @@ TracePulse is a native Go 1.24+ distributed tracing engine supporting OTLP/gRPC 
 
 ---
 
+## Live Web Explorer
+
+![TracePulse Web Explorer](docs/web_explorer.png)
+
+---
+
 ## Why TracePulse Beats Thin `opentelemetry-collector` Wrappers
 
 | Problem | Stock OTel Collector / Naive Pipelines | TracePulse Native Go Solution |
@@ -85,4 +91,4 @@ make up
 kubectl kustomize deploy/k8s
 ```
 
-See [docs/ARCHITECTURE.md](file:///c:/Users/chiranth/Downloads/over/docs/ARCHITECTURE.md), [docs/DEPLOYMENT.md](file:///c:/Users/chiranth/Downloads/over/docs/DEPLOYMENT.md), and [docs/BENCHMARKS.md](file:///c:/Users/chiranth/Downloads/over/docs/BENCHMARKS.md) for deep dives.
+See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md), [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md), and [docs/BENCHMARKS.md](docs/BENCHMARKS.md) for deep dives.

@@ -64,9 +64,9 @@ func (t *Table) Intern(s string) ID {
 	// Clone string to avoid pinning a large protobuf/network backing buffer.
 	owned := string(append([]byte(nil), s...))
 	id := ID(t.nextID.Add(1) - 1)
-	sh.m[owned] = id
-	sh.mu.Unlock()
 
+	// Publish to byID before exposing id in sh.m so concurrent Resolve(id)
+	// never observes an unpopulated slot.
 	t.mu.Lock()
 	if int(id) >= len(t.byID) {
 		newCap := len(t.byID) * 2
@@ -79,6 +79,9 @@ func (t *Table) Intern(s string) ID {
 	}
 	t.byID[id] = owned
 	t.mu.Unlock()
+
+	sh.m[owned] = id
+	sh.mu.Unlock()
 
 	return id
 }

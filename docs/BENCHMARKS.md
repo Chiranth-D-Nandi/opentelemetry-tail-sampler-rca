@@ -4,7 +4,7 @@
 - **OS / Arch**: `windows/amd64`
 - **CPU**: AMD Ryzen 7 7840HS w/ Radeon 780M Graphics (16 logical cores)
 - **Go**: `go1.27.4`
-- **Artifacts**: Saved under [benchmarks/results/](file:///c:/Users/chiranth/Downloads/over/benchmarks/results/pprof_summary.md)
+- **Artifacts**: Saved under [benchmarks/results/](../benchmarks/results/pprof_summary.md)
 
 ## 1. Pooled vs. Naive OTLP Decode (`go test "-bench=." -benchmem ./internal/ingest`)
 - `BenchmarkDecodePooled-16`: `30,680 ns/op`, **`0 B/op`**, **`0 allocs/op`** (100 spans/batch)
