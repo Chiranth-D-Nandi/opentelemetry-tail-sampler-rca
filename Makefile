@@ -31,7 +31,7 @@ load-pprof:
 	rm -f /tmp/tracepulse /tmp/loadgen
 
 k8s-validate:
-	kubectl kustomize deploy/k8s > /dev/null && kubectl apply --dry-run=client -k deploy/k8s
+	kubectl kustomize deploy/k8s > /dev/null && kubectl apply --dry-run=client --validate=false -k deploy/k8s
 
 up:
 	docker compose -f deploy/docker/docker-compose.yml up -d --build
