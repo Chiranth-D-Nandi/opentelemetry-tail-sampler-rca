@@ -6,239 +6,747 @@
   <title>TracePulse — Adaptive Tail-Sampling &amp; Critical-Path RCA</title>
   <style>
     :root {
-      --bg: #0b0f17;
-      --panel: #131a26;
-      --border: #232f44;
-      --text: #e6edf7;
-      --muted: #8b9bb4;
-      --accent: #38bdf8;
-      --ok: #22c55e;
-      --warn: #f59e0b;
-      --err: #ef4444;
-      --cp: #f97316;
-      --ai: #a855f7;
+      --bg: #F7F6F2;
+      --surface: #FFFFFF;
+      --surface-2: #F0EFE9;
+      --border: #E2E0D8;
+      --border-strong: #CBC7BC;
+      --ink: #111315;
+      --ink-2: #4B525A;
+      --muted: #767D86;
+      --accent: #1B4DFF;
+      --accent-hover: #143CD1;
+      --accent-soft: #EEF2FF;
+      --cp: #D9480F;
+      --cp-soft: #FFF4ED;
+      --ok: #15803D;
+      --ok-soft: #F0FDF4;
+      --err: #DC2626;
+      --err-soft: #FEF2F2;
+      --ai: #4338CA;
+      --ai-soft: #EEF2FF;
+      --font-sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      --radius: 6px;
     }
+
     * { box-sizing: border-box; }
+
     body {
       margin: 0;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, monospace;
+      font-family: var(--font-sans);
       background: var(--bg);
-      color: var(--text);
+      color: var(--ink);
       font-size: 13px;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
     }
+
+    .shell {
+      max-width: 1380px;
+      margin: 0 auto;
+      padding: 0 24px 40px;
+    }
+
+    /* Top Header */
     header {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      padding: 12px 20px;
+      gap: 16px;
+      padding: 18px 0;
       border-bottom: 1px solid var(--border);
-      background: #0f1520;
     }
-    header h1 { margin: 0; font-size: 16px; letter-spacing: 0.5px; color: var(--accent); }
-    .badge {
-      display: inline-block;
-      padding: 2px 8px;
-      border-radius: 4px;
+
+    .brand {
+      display: flex;
+      align-items: baseline;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .brand h1 {
+      margin: 0;
+      font-size: 16px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      color: var(--ink);
+    }
+
+    .brand-sub {
+      font-size: 12px;
+      color: var(--muted);
+      font-weight: 500;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .status-dot {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
       font-size: 11px;
       font-weight: 600;
-      background: #1e293b;
-      color: var(--text);
-    }
-    .badge.err { background: rgba(239,68,68,0.2); color: var(--err); }
-    .badge.ok { background: rgba(34,197,94,0.18); color: var(--ok); }
-    .badge.cp { background: rgba(249,115,22,0.2); color: var(--cp); }
-    .badge.ai { background: rgba(168,85,247,0.2); color: var(--ai); }
-    .grid-kpi {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
-      gap: 10px;
-      padding: 14px 20px;
-    }
-    .kpi {
-      background: var(--panel);
+      letter-spacing: 0.04em;
+      padding: 4px 10px;
+      border-radius: 999px;
       border: 1px solid var(--border);
-      border-radius: 6px;
-      padding: 10px 12px;
+      background: var(--surface);
+      color: var(--ok);
     }
-    .kpi .label { color: var(--muted); font-size: 11px; text-transform: uppercase; }
-    .kpi .val { font-size: 20px; font-weight: 700; margin-top: 4px; }
+
+    .status-dot::before {
+      content: "";
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: currentColor;
+    }
+
+    .status-dot.offline {
+      color: var(--err);
+      background: var(--err-soft);
+      border-color: #FECACA;
+    }
+
+    /* Architectural Telemetry Strip */
+    .telemetry-strip {
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      margin-top: 18px;
+      overflow: hidden;
+    }
+
+    .metric-cell {
+      padding: 14px 16px;
+      border-right: 1px solid var(--border);
+    }
+
+    .metric-cell:last-child {
+      border-right: none;
+    }
+
+    .metric-label {
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--muted);
+    }
+
+    .metric-val {
+      margin-top: 6px;
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+      font-size: 18px;
+      font-weight: 600;
+      letter-spacing: -0.02em;
+      color: var(--ink);
+    }
+
+    .metric-sub {
+      margin-top: 2px;
+      font-size: 11px;
+      color: var(--muted);
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Navigation Tabs */
+    .nav-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      margin-top: 20px;
+      border-bottom: 1px solid var(--border);
+      flex-wrap: wrap;
+    }
+
     .tabs {
       display: flex;
-      gap: 8px;
-      padding: 0 20px;
-      border-bottom: 1px solid var(--border);
+      gap: 4px;
     }
+
     .tab {
-      padding: 10px 14px;
-      cursor: pointer;
-      color: var(--muted);
+      background: transparent;
+      border: none;
       border-bottom: 2px solid transparent;
+      padding: 10px 14px;
+      font-family: var(--font-sans);
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--ink-2);
+      cursor: pointer;
+      transition: color 0.15s ease, border-color 0.15s ease;
     }
-    .tab.active { color: var(--accent); border-bottom-color: var(--accent); font-weight: 600; }
-    main { padding: 16px 20px; }
+
+    .tab:hover {
+      color: var(--ink);
+    }
+
+    .tab.active {
+      color: var(--accent);
+      border-bottom-color: var(--accent);
+      font-weight: 600;
+    }
+
+    .decision-strip {
+      display: flex;
+      gap: 12px;
+      align-items: center;
+      font-size: 11px;
+      color: var(--muted);
+      padding-bottom: 6px;
+      font-family: var(--font-mono);
+      flex-wrap: wrap;
+    }
+
+    /* Panels & Tables */
+    main {
+      margin-top: 18px;
+    }
+
     .panel {
-      background: var(--panel);
+      background: var(--surface);
       border: 1px solid var(--border);
-      border-radius: 6px;
-      padding: 14px;
-      margin-bottom: 16px;
+      border-radius: var(--radius);
+      padding: 18px 20px;
     }
-    table { width: 100%; border-collapse: collapse; }
+
+    .panel-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 14px;
+      flex-wrap: wrap;
+    }
+
+    .panel-title {
+      margin: 0;
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--ink);
+      letter-spacing: -0.01em;
+    }
+
+    .panel-meta {
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .table-wrap {
+      width: 100%;
+      overflow-x: auto;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-variant-numeric: tabular-nums;
+    }
+
     th, td {
       text-align: left;
-      padding: 8px 10px;
+      padding: 10px 12px;
       border-bottom: 1px solid var(--border);
+      white-space: nowrap;
     }
-    th { color: var(--muted); font-size: 11px; text-transform: uppercase; }
-    tr.clickable:hover { background: #192233; cursor: pointer; }
-    .filters { display: flex; gap: 8px; margin-bottom: 12px; flex-wrap: wrap; }
-    input, select, button {
-      background: #0f1520;
-      border: 1px solid var(--border);
-      color: var(--text);
-      padding: 6px 10px;
-      border-radius: 4px;
+
+    th {
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--muted);
+      background: var(--surface-2);
+    }
+
+    th:first-child { border-top-left-radius: 4px; }
+    th:last-child { border-top-right-radius: 4px; }
+
+    tbody tr:last-child td {
+      border-bottom: none;
+    }
+
+    tr.clickable {
+      cursor: pointer;
+      transition: background 0.12s ease;
+    }
+
+    tr.clickable:hover {
+      background: #F4F3EE;
+    }
+
+    tr.selected-row {
+      background: var(--accent-soft);
+    }
+
+    .mono {
+      font-family: var(--font-mono);
       font-size: 12px;
     }
-    button { background: #1d4ed8; border-color: #2563eb; cursor: pointer; font-weight: 600; }
-    button:hover { background: #2563eb; }
-    .wf-row {
-      display: grid;
-      grid-template-columns: 240px 1fr 110px 90px;
+
+    /* Semantic Tags */
+    .tag {
+      display: inline-flex;
+      align-items: center;
+      padding: 2px 8px;
+      border-radius: 4px;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 600;
+      background: var(--surface-2);
+      color: var(--ink-2);
+      border: 1px solid var(--border);
+    }
+
+    .tag.err { background: var(--err-soft); color: var(--err); border-color: #FECACA; }
+    .tag.ok  { background: var(--ok-soft);  color: var(--ok);  border-color: #BBF7D0; }
+    .tag.cp  { background: var(--cp-soft);  color: var(--cp);  border-color: #FED7AA; }
+    .tag.ai  { background: var(--ai-soft);  color: var(--ai);  border-color: #C7D2FE; }
+
+    /* Confidence Bar */
+    .conf-wrap {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .conf-track {
+      width: 52px;
+      height: 5px;
+      background: var(--surface-2);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+    .conf-fill {
+      height: 100%;
+      background: var(--accent);
+    }
+
+    /* Controls & Inputs */
+    .filters {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 14px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+
+    input, select {
+      background: var(--surface);
+      border: 1px solid var(--border-strong);
+      color: var(--ink);
+      padding: 7px 11px;
+      border-radius: 5px;
+      font-family: var(--font-sans);
+      font-size: 12px;
+      outline: none;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    input:focus, select:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(27, 77, 255, 0.12);
+    }
+
+    .btn {
+      background: var(--surface);
+      border: 1px solid var(--border-strong);
+      color: var(--ink);
+      padding: 7px 13px;
+      border-radius: 5px;
+      font-family: var(--font-sans);
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.12s ease, border-color 0.12s ease;
+    }
+
+    .btn:hover {
+      background: var(--surface-2);
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #FFFFFF;
+    }
+
+    .btn-primary:hover {
+      background: var(--accent-hover);
+      border-color: var(--accent-hover);
+    }
+
+    .link-btn {
+      color: var(--accent);
+      text-decoration: none;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 500;
+    }
+
+    .link-btn:hover {
+      text-decoration: underline;
+    }
+
+    /* Waterfall Viewer */
+    .waterfall-box {
+      margin-top: 18px;
+      border-top: 1px solid var(--border);
+      padding-top: 16px;
+    }
+
+    .wf-legend {
+      display: flex;
       gap: 10px;
       align-items: center;
-      padding: 5px 0;
-      border-bottom: 1px solid #1a2333;
+      font-size: 11px;
+      color: var(--ink-2);
     }
-    .wf-track { position: relative; height: 18px; background: #0d131d; border-radius: 3px; }
+
+    .wf-ruler {
+      display: grid;
+      grid-template-columns: 260px 1fr 90px 95px;
+      gap: 12px;
+      padding: 6px 0;
+      font-size: 10px;
+      font-family: var(--font-mono);
+      color: var(--muted);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .wf-ruler-ticks {
+      display: flex;
+      justify-content: space-between;
+    }
+
+    .wf-row {
+      display: grid;
+      grid-template-columns: 260px 1fr 90px 95px;
+      gap: 12px;
+      align-items: center;
+      padding: 7px 0;
+      border-bottom: 1px solid #F0EFE9;
+    }
+
+    .wf-row:last-child { border-bottom: none; }
+
+    .wf-label {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .wf-track {
+      position: relative;
+      height: 16px;
+      background: var(--surface-2);
+      border-radius: 3px;
+    }
+
     .wf-bar {
       position: absolute;
-      height: 100%;
-      border-radius: 3px;
-      background: #3b82f6;
+      top: 2px;
+      height: 12px;
+      border-radius: 2px;
+      background: #94A3B8;
       min-width: 3px;
     }
-    .wf-bar.cp { background: var(--cp); box-shadow: 0 0 6px rgba(249,115,22,0.6); }
+
+    .wf-bar.cp { background: var(--cp); }
     .wf-bar.err { background: var(--err); }
+
+    /* Topology SVG */
+    .topo-canvas {
+      width: 100%;
+      height: 360px;
+      background: #FAF9F6;
+      border: 1px solid var(--border);
+      border-radius: 5px;
+      display: block;
+    }
+
+    .empty-state {
+      padding: 28px 12px;
+      text-align: center;
+      color: var(--muted);
+      font-size: 13px;
+    }
+
     .hidden { display: none; }
-    svg { width: 100%; height: 340px; background: #0d131d; border-radius: 6px; }
+
+    @media (max-width: 1024px) {
+      .telemetry-strip { grid-template-columns: repeat(3, 1fr); }
+      .metric-cell { border-bottom: 1px solid var(--border); }
+    }
+
+    @media (max-width: 680px) {
+      .shell { padding: 0 14px 28px; }
+      .telemetry-strip { grid-template-columns: repeat(2, 1fr); }
+      .wf-ruler, .wf-row { grid-template-columns: 160px 1fr 72px; }
+      .wf-self-col { display: none; }
+    }
   </style>
 </head>
 <body>
-  <header>
-    <h1>TRACEPULSE // Adaptive Tail-Sampling &amp; Critical-Path RCA</h1>
-    <div>
-      <span id="status-pill" class="badge ok">LIVE</span>
-      <button onclick="refreshAll()" style="margin-left:8px;">Refresh</button>
+  <div class="shell">
+    <header>
+      <div class="brand">
+        <h1>TracePulse</h1>
+        <span class="brand-sub">Adaptive Tail-Sampling &amp; Critical-Path RCA</span>
+      </div>
+      <div class="header-actions">
+        <span id="status-pill" class="status-dot">LIVE</span>
+        <button class="btn" onclick="refreshAll()">Refresh</button>
+      </div>
+    </header>
+
+    <section class="telemetry-strip" aria-label="Pipeline telemetry">
+      <div class="metric-cell">
+        <div class="metric-label">Ingested Spans</div>
+        <div class="metric-val" id="k-ingested">-</div>
+        <div class="metric-sub" id="k-shed">shed: 0</div>
+      </div>
+      <div class="metric-cell">
+        <div class="metric-label">Storage Savings</div>
+        <div class="metric-val" id="k-savings">-</div>
+        <div class="metric-sub" id="k-retained">-</div>
+      </div>
+      <div class="metric-cell">
+        <div class="metric-label">Baseline Rate</div>
+        <div class="metric-val" id="k-rate">-</div>
+        <div class="metric-sub">Tier-2 adaptive</div>
+      </div>
+      <div class="metric-cell">
+        <div class="metric-label">Go Heap / Sys</div>
+        <div class="metric-val" id="k-mem">-</div>
+        <div class="metric-sub" id="k-gc">GC: -</div>
+      </div>
+      <div class="metric-cell">
+        <div class="metric-label">Trace Buffer</div>
+        <div class="metric-val" id="k-buf">-</div>
+        <div class="metric-sub" id="k-buf-traces">active: 0</div>
+      </div>
+      <div class="metric-cell">
+        <div class="metric-label">Storage Engine</div>
+        <div class="metric-val" id="k-ch">-</div>
+        <div class="metric-sub" id="k-backend">-</div>
+      </div>
+    </section>
+
+    <div class="nav-bar">
+      <nav class="tabs" role="tablist">
+        <button class="tab active" role="tab" onclick="showTab('incidents', this)">Root-Cause Incidents</button>
+        <button class="tab" role="tab" onclick="showTab('traces', this)">Traces &amp; Critical Path</button>
+        <button class="tab" role="tab" onclick="showTab('topology', this)">Service Topology</button>
+      </nav>
+      <div class="decision-strip" id="decision-strip"></div>
     </div>
-  </header>
 
-  <section class="grid-kpi">
-    <div class="kpi"><div class="label">Ingested Spans</div><div class="val" id="k-ingested">-</div></div>
-    <div class="kpi"><div class="label">Storage Savings</div><div class="val" id="k-savings">-</div></div>
-    <div class="kpi"><div class="label">Baseline Sample Rate</div><div class="val" id="k-rate">-</div></div>
-    <div class="kpi"><div class="label">Go Heap / Sys MB</div><div class="val" id="k-mem">-</div></div>
-    <div class="kpi"><div class="label">Trace Buffer MB</div><div class="val" id="k-buf">-</div></div>
-    <div class="kpi"><div class="label">ClickHouse Ratio</div><div class="val" id="k-ch">-</div></div>
-  </section>
-
-  <nav class="tabs">
-    <div class="tab active" onclick="showTab('incidents', this)">Root-Cause Incidents</div>
-    <div class="tab" onclick="showTab('traces', this)">Traces &amp; Critical Path</div>
-    <div class="tab" onclick="showTab('topology', this)">Service Topology</div>
-  </nav>
-
-  <main>
-    <section id="tab-incidents" class="panel">
-      <h3 style="margin-top:0;">Streaming Critical-Path Root-Cause Incidents</h3>
-      <table>
-        <thead>
-          <tr>
-            <th>Rank</th><th>Culprit Service</th><th>Operation</th><th>Type</th>
-            <th>Confidence</th><th>Self-Time Delta</th><th>Error Rate</th><th>Traces</th><th>Sample Trace</th>
-          </tr>
-        </thead>
-        <tbody id="incidents-body"><tr><td colspan="9" style="color:var(--muted);">Loading...</td></tr></tbody>
-      </table>
-    </section>
-
-    <section id="tab-traces" class="panel hidden">
-      <div class="filters">
-        <input id="f-svc" placeholder="Service (e.g. api-gateway)" />
-        <select id="f-status">
-          <option value="">All Status</option>
-          <option value="error">Errors Only</option>
-        </select>
-        <input id="f-minms" type="number" placeholder="Min Duration (ms)" style="width:140px;" />
-        <button onclick="loadTraces()">Search</button>
-      </div>
-      <table>
-        <thead>
-          <tr>
-            <th>Trace ID</th><th>Root Service</th><th>Operation</th><th>Duration</th>
-            <th>Spans</th><th>Errors</th><th>Sampling Decision</th><th>GenAI Model</th>
-          </tr>
-        </thead>
-        <tbody id="traces-body"></tbody>
-      </table>
-      <div id="waterfall-panel" class="panel hidden" style="margin-top:16px;">
-        <div style="display:flex;justify-content:space-between;align-items:center;">
-          <h4 style="margin:0;">Span Waterfall &amp; Critical Path (<span id="wf-tid"></span>)</h4>
-          <span class="badge cp">Orange = Critical Path</span>
+    <main>
+      <section id="tab-incidents" class="panel">
+        <div class="panel-head">
+          <h2 class="panel-title">Streaming Critical-Path Root-Cause Incidents</h2>
+          <span class="panel-meta">Ranked by exclusive self-time delta &amp; leaf error contribution</span>
         </div>
-        <div id="wf-rows" style="margin-top:10px;"></div>
-      </div>
-    </section>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Rank</th>
+                <th>Culprit Service</th>
+                <th>Operation</th>
+                <th>Anomaly Type</th>
+                <th>Confidence</th>
+                <th>Self-Time Delta</th>
+                <th>Error Rate</th>
+                <th>Traces</th>
+                <th>Sample Trace</th>
+              </tr>
+            </thead>
+            <tbody id="incidents-body">
+              <tr><td colspan="9" class="empty-state">Loading incidents...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
 
-    <section id="tab-topology" class="panel hidden">
-      <h3 style="margin-top:0;">Live Service Dependency Graph</h3>
-      <svg id="topo-svg" viewBox="0 0 900 340"></svg>
-      <table style="margin-top:12px;">
-        <thead><tr><th>Source</th><th>Target</th><th>Requests</th><th>Errors</th><th>Error Rate</th><th>Max/P99 (ms)</th></tr></thead>
-        <tbody id="topo-body"></tbody>
-      </table>
-    </section>
-  </main>
+      <section id="tab-traces" class="panel hidden">
+        <div class="panel-head">
+          <h2 class="panel-title">Sampled Traces &amp; Critical-Path Waterfall</h2>
+          <span class="panel-meta">Select any trace row to inspect blocking causal spans</span>
+        </div>
+        <div class="filters">
+          <input id="f-svc" placeholder="Service (e.g. api-gateway)" onkeydown="if(event.key==='Enter')loadTraces()" />
+          <select id="f-status" onchange="loadTraces()">
+            <option value="">All Status</option>
+            <option value="error">Errors Only</option>
+          </select>
+          <input id="f-minms" type="number" placeholder="Min Duration (ms)" style="width:145px;" onkeydown="if(event.key==='Enter')loadTraces()" />
+          <button class="btn btn-primary" onclick="loadTraces()">Search</button>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Trace ID</th>
+                <th>Root Service</th>
+                <th>Operation</th>
+                <th>Duration</th>
+                <th>Spans</th>
+                <th>Errors</th>
+                <th>Sampling Decision</th>
+                <th>GenAI Model</th>
+              </tr>
+            </thead>
+            <tbody id="traces-body"></tbody>
+          </table>
+        </div>
+
+        <div id="waterfall-panel" class="waterfall-box hidden">
+          <div class="panel-head">
+            <div>
+              <h3 class="panel-title">Span Waterfall &mdash; <span class="mono" id="wf-tid"></span></h3>
+            </div>
+            <div class="wf-legend">
+              <span class="tag cp">Critical Path</span>
+              <span class="tag err">Error Span</span>
+              <span class="tag">Non-Blocking</span>
+            </div>
+          </div>
+          <div class="wf-ruler">
+            <span>Service / Operation</span>
+            <div class="wf-ruler-ticks">
+              <span>0%</span><span>25%</span><span>50%</span><span>75%</span><span>100%</span>
+            </div>
+            <span>Duration</span>
+            <span class="wf-self-col">Self-Time</span>
+          </div>
+          <div id="wf-rows"></div>
+        </div>
+      </section>
+
+      <section id="tab-topology" class="panel hidden">
+        <div class="panel-head">
+          <h2 class="panel-title">Live Service Dependency Graph</h2>
+          <span class="panel-meta">Derived from retained trace parent-child edges</span>
+        </div>
+        <svg id="topo-svg" class="topo-canvas" viewBox="0 0 900 360">
+          <defs>
+            <marker id="arrow-ok" viewBox="0 0 10 10" refX="26" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+              <path d="M 0 1 L 10 5 L 0 9 z" fill="#1B4DFF" />
+            </marker>
+            <marker id="arrow-err" viewBox="0 0 10 10" refX="26" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+              <path d="M 0 1 L 10 5 L 0 9 z" fill="#DC2626" />
+            </marker>
+          </defs>
+        </svg>
+        <div class="table-wrap" style="margin-top:16px;">
+          <table>
+            <thead>
+              <tr>
+                <th>Source</th>
+                <th>Target</th>
+                <th>Requests</th>
+                <th>Errors</th>
+                <th>Error Rate</th>
+                <th>Max/P99 (ms)</th>
+              </tr>
+            </thead>
+            <tbody id="topo-body"></tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+  </div>
 
   <script>
+    let activeTraceId = '';
+
     function showTab(name, el) {
       document.querySelectorAll('main > section').forEach(s => s.classList.add('hidden'));
       document.getElementById('tab-' + name).classList.remove('hidden');
       document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
-      el.classList.add('active');
+      if (el) el.classList.add('active');
+    }
+
+    function setLiveStatus(ok) {
+      const pill = document.getElementById('status-pill');
+      if (ok) {
+        pill.textContent = 'LIVE';
+        pill.classList.remove('offline');
+      } else {
+        pill.textContent = 'OFFLINE';
+        pill.classList.add('offline');
+      }
     }
 
     async function loadStats() {
       const r = await fetch('/api/v1/stats/sampling');
+      if (!r.ok) throw new Error('stats failed');
       const d = await r.json();
+
       document.getElementById('k-ingested').textContent = (d.ingest?.ingested_spans ?? 0).toLocaleString();
+      document.getElementById('k-shed').textContent = 'shed: ' + (d.ingest?.shed_spans ?? 0).toLocaleString();
+
       document.getElementById('k-savings').textContent = (d.sampling?.storage_savings_pct ?? 0).toFixed(1) + '%';
+      const evalS = d.sampling?.total_spans_evaluated ?? 0;
+      const retS = d.sampling?.total_spans_retained ?? 0;
+      document.getElementById('k-retained').textContent = `${retS.toLocaleString()} / ${evalS.toLocaleString()} kept`;
+
       document.getElementById('k-rate').textContent = ((d.sampling?.effective_baseline_rate ?? 0) * 100).toFixed(2) + '%';
-      document.getElementById('k-mem').textContent = (d.runtime?.heap_alloc_mb ?? 0).toFixed(1) + ' / ' + (d.runtime?.sys_mb ?? 0).toFixed(1);
-      document.getElementById('k-buf').textContent = ((d.buffer?.bytes ?? 0) / (1024*1024)).toFixed(2) + ' MB';
+      document.getElementById('k-mem').textContent = `${(d.runtime?.heap_alloc_mb ?? 0).toFixed(1)} / ${(d.runtime?.sys_mb ?? 0).toFixed(1)} MB`;
+      document.getElementById('k-gc').textContent = `GCs: ${d.runtime?.num_gc ?? 0}`;
+
+      document.getElementById('k-buf').textContent = ((d.buffer?.bytes ?? 0) / (1024 * 1024)).toFixed(2) + ' MB';
+      document.getElementById('k-buf-traces').textContent = `active: ${d.buffer?.active_traces ?? 0}`;
+
       const ratio = d.storage?.compression_ratio ?? 1;
-      document.getElementById('k-ch').textContent = ratio.toFixed(2) + 'x (' + (d.storage?.backend ?? '-') + ')';
+      document.getElementById('k-ch').textContent = ratio.toFixed(2) + 'x';
+      document.getElementById('k-backend').textContent = d.storage?.backend ?? '-';
+
+      const dc = d.sampling?.decision_counts || {};
+      const parts = Object.entries(dc)
+        .filter(([, v]) => v > 0)
+        .slice(0, 4)
+        .map(([k, v]) => `${k}: ${v.toLocaleString()}`);
+      document.getElementById('decision-strip').textContent = parts.join('  ·  ');
     }
 
     async function loadIncidents() {
       const r = await fetch('/api/v1/incidents');
+      if (!r.ok) throw new Error('incidents failed');
       const list = (await r.json()).incidents || [];
       const tb = document.getElementById('incidents-body');
       if (list.length === 0) {
-        tb.innerHTML = '<tr><td colspan="9" style="color:var(--muted);">No active anomalies detected in sliding window.</td></tr>';
+        tb.innerHTML = '<tr><td colspan="9" class="empty-state">No active anomalies detected in sliding window.</td></tr>';
         return;
       }
       tb.innerHTML = list.map((inc, i) => `
         <tr>
-          <td>#${i+1}</td>
+          <td class="mono">#${i + 1}</td>
           <td><strong>${inc.culprit_service}</strong></td>
-          <td>${inc.culprit_operation}</td>
-          <td><span class="badge ${inc.anomaly_type === 'GENAI_STALL' ? 'ai' : 'err'}">${inc.anomaly_type}</span></td>
-          <td>${(inc.confidence_score * 100).toFixed(1)}%</td>
-          <td>+${inc.self_time_delta_ms.toFixed(1)} ms</td>
-          <td>${(inc.error_rate * 100).toFixed(1)}%</td>
-          <td>${inc.anomalous_trace_count}</td>
-          <td>${inc.sample_trace_ids?.[0] ? `<a href="#" style="color:var(--accent)" onclick="inspectTrace('${inc.sample_trace_ids[0]}');return false;">${inc.sample_trace_ids[0].slice(0,12)}...</a>` : '-'}</td>
+          <td class="mono">${inc.culprit_operation}</td>
+          <td><span class="tag ${inc.anomaly_type === 'GENAI_STALL' ? 'ai' : 'err'}">${inc.anomaly_type}</span></td>
+          <td>
+            <div class="conf-wrap">
+              <div class="conf-track"><div class="conf-fill" style="width:${Math.round(inc.confidence_score * 100)}%"></div></div>
+              <span class="mono">${(inc.confidence_score * 100).toFixed(1)}%</span>
+            </div>
+          </td>
+          <td class="mono">+${inc.self_time_delta_ms.toFixed(1)} ms</td>
+          <td class="mono">${(inc.error_rate * 100).toFixed(1)}%</td>
+          <td class="mono">${inc.anomalous_trace_count}</td>
+          <td>${inc.sample_trace_ids?.[0] ? `<a href="#" class="link-btn" onclick="inspectTrace('${inc.sample_trace_ids[0]}');return false;">${inc.sample_trace_ids[0].slice(0, 12)}&hellip;</a>` : '-'}</td>
         </tr>
       `).join('');
     }
@@ -248,18 +756,23 @@
       const st = encodeURIComponent(document.getElementById('f-status').value);
       const minMs = encodeURIComponent(document.getElementById('f-minms').value);
       const r = await fetch(`/api/v1/traces?service=${svc}&status=${st}&min_duration_ms=${minMs}&limit=40`);
+      if (!r.ok) throw new Error('traces failed');
       const list = (await r.json()).traces || [];
       const tb = document.getElementById('traces-body');
+      if (list.length === 0) {
+        tb.innerHTML = '<tr><td colspan="8" class="empty-state">No traces match the current filters.</td></tr>';
+        return;
+      }
       tb.innerHTML = list.map(t => `
-        <tr class="clickable" onclick="openWaterfall('${t.trace_id}')">
-          <td><code>${t.trace_id.slice(0,16)}...</code></td>
-          <td>${t.root_service}</td>
-          <td>${t.root_operation}</td>
-          <td>${t.duration_ms.toFixed(2)} ms</td>
-          <td>${t.span_count}</td>
-          <td>${t.error_count > 0 ? `<span class="badge err">${t.error_count}</span>` : '0'}</td>
-          <td><span class="badge">${t.sampling_decision}</span></td>
-          <td>${t.gen_ai_model ? `<span class="badge ai">${t.gen_ai_model}</span>` : '-'}</td>
+        <tr class="clickable ${t.trace_id === activeTraceId ? 'selected-row' : ''}" onclick="openWaterfall('${t.trace_id}')">
+          <td class="mono">${t.trace_id.slice(0, 16)}&hellip;</td>
+          <td><strong>${t.root_service}</strong></td>
+          <td class="mono">${t.root_operation}</td>
+          <td class="mono">${t.duration_ms.toFixed(2)} ms</td>
+          <td class="mono">${t.span_count}</td>
+          <td class="mono">${t.error_count > 0 ? `<span class="tag err">${t.error_count}</span>` : '0'}</td>
+          <td><span class="tag ${t.sampling_decision === 'SAMPLE_BASELINE' ? 'ok' : 'cp'}">${t.sampling_decision}</span></td>
+          <td>${t.gen_ai_model ? `<span class="tag ai">${t.gen_ai_model}</span>` : '<span style="color:var(--muted)">-</span>'}</td>
         </tr>
       `).join('');
     }
@@ -270,7 +783,9 @@
     }
 
     async function openWaterfall(tid) {
+      activeTraceId = tid;
       const r = await fetch('/api/v1/traces/' + tid);
+      if (!r.ok) return;
       const d = await r.json();
       const spans = d.spans || [];
       document.getElementById('wf-tid').textContent = tid;
@@ -287,16 +802,17 @@
         const cls = s.status_code === 2 || s.http_status_code >= 500 ? 'err' : (s.on_critical_path ? 'cp' : '');
         const selfMs = (s.exclusive_self_ns / 1e6).toFixed(2);
         const durMs = (s.duration_ns / 1e6).toFixed(2);
+        const aiTag = s.gen_ai_model ? `<span class="tag ai" style="margin-left:6px;">${s.gen_ai_model}</span>` : '';
         return `
           <div class="wf-row">
-            <div title="${s.service_name} :: ${s.operation_name}">
-              <strong>${s.service_name}</strong> <span style="color:var(--muted)">${s.operation_name}</span>
+            <div class="wf-label" title="${s.service_name} :: ${s.operation_name}">
+              <strong>${s.service_name}</strong> <span class="mono" style="color:var(--muted)">${s.operation_name}</span>${aiTag}
             </div>
             <div class="wf-track">
               <div class="wf-bar ${cls}" style="left:${left}%;width:${width}%;"></div>
             </div>
-            <div>${durMs} ms</div>
-            <div style="color:var(--muted)">self: ${selfMs}ms</div>
+            <div class="mono">${durMs} ms</div>
+            <div class="mono wf-self-col" style="color:var(--muted)">${selfMs} ms</div>
           </div>
         `;
       }).join('');
@@ -304,42 +820,58 @@
 
     async function loadTopology() {
       const r = await fetch('/api/v1/topology');
+      if (!r.ok) throw new Error('topology failed');
       const edges = (await r.json()).edges || [];
-      document.getElementById('topo-body').innerHTML = edges.map(e => `
-        <tr>
-          <td>${e.source_service}</td><td>${e.target_service}</td>
-          <td>${e.request_count}</td><td>${e.error_count}</td>
-          <td>${(e.error_rate*100).toFixed(2)}%</td><td>${e.p99_ms.toFixed(2)}</td>
-        </tr>
-      `).join('');
+      const tb = document.getElementById('topo-body');
+      if (edges.length === 0) {
+        tb.innerHTML = '<tr><td colspan="6" class="empty-state">No service dependency edges observed yet.</td></tr>';
+      } else {
+        tb.innerHTML = edges.map(e => `
+          <tr>
+            <td><strong>${e.source_service}</strong></td>
+            <td><strong>${e.target_service}</strong></td>
+            <td class="mono">${e.request_count}</td>
+            <td class="mono">${e.error_count}</td>
+            <td class="mono">${(e.error_rate * 100).toFixed(2)}%</td>
+            <td class="mono">${e.p99_ms.toFixed(2)}</td>
+          </tr>
+        `).join('');
+      }
 
       const nodes = [...new Set(edges.flatMap(e => [e.source_service, e.target_service]))];
       const svg = document.getElementById('topo-svg');
+      const defs = svg.querySelector('defs')?.outerHTML || '';
       const pos = {};
       nodes.forEach((n, i) => {
-        const angle = (2 * Math.PI * i) / Math.max(1, nodes.length);
-        pos[n] = { x: 450 + 300 * Math.cos(angle), y: 170 + 115 * Math.sin(angle) };
+        const angle = (2 * Math.PI * i) / Math.max(1, nodes.length) - Math.PI / 2;
+        pos[n] = { x: 450 + 305 * Math.cos(angle), y: 180 + 120 * Math.sin(angle) };
       });
-      let html = '';
+      let html = defs;
       edges.forEach(e => {
         const a = pos[e.source_service], b = pos[e.target_service];
-        const col = e.error_rate > 0.05 ? '#ef4444' : '#38bdf8';
-        html += `<line x1="${a.x}" y1="${a.y}" x2="${b.x}" y2="${b.y}" stroke="${col}" stroke-width="2" stroke-opacity="0.7" />`;
+        const isErr = e.error_rate > 0.05;
+        const col = isErr ? '#DC2626' : '#1B4DFF';
+        const marker = isErr ? 'url(#arrow-err)' : 'url(#arrow-ok)';
+        html += `<line x1="${a.x}" y1="${a.y}" x2="${b.x}" y2="${b.y}" stroke="${col}" stroke-width="1.75" stroke-opacity="0.65" marker-end="${marker}" />`;
       });
       nodes.forEach(n => {
         const p = pos[n];
-        html += `<circle cx="${p.x}" cy="${p.y}" r="22" fill="#131a26" stroke="#38bdf8" stroke-width="2" />`;
-        html += `<text x="${p.x}" y="${p.y+36}" fill="#e6edf7" font-size="11" text-anchor="middle">${n}</text>`;
+        html += `<circle cx="${p.x}" cy="${p.y}" r="22" fill="#FFFFFF" stroke="#CBC7BC" stroke-width="1.5" />`;
+        html += `<circle cx="${p.x}" cy="${p.y}" r="4" fill="#1B4DFF" />`;
+        html += `<text x="${p.x}" y="${p.y + 38}" fill="#111315" font-size="11" font-weight="600" font-family="Inter, sans-serif" text-anchor="middle">${n}</text>`;
       });
       svg.innerHTML = html;
     }
 
-    function refreshAll() {
-      loadStats();
-      loadIncidents();
-      loadTraces();
-      loadTopology();
+    async function refreshAll() {
+      try {
+        await Promise.all([loadStats(), loadIncidents(), loadTraces(), loadTopology()]);
+        setLiveStatus(true);
+      } catch (_) {
+        setLiveStatus(false);
+      }
     }
+
     refreshAll();
     setInterval(refreshAll, 5000);
   </script>
