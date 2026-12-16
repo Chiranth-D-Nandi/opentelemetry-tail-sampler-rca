@@ -309,11 +309,12 @@ export default function HomePage() {
           rel="noopener noreferrer"
           className="brand-link"
         >
-          <span className="brand-title">
-            TracePulse
+          <span className="brand-title">OpenTelemetry Tail Sampler &amp; Root-Cause Analysis</span>
+          <span className="brand-sub">
+            by Chiranth D Nandi (B.Tech CSE(AI&amp;ML&apos;2028))
             <svg
-              width="13"
-              height="13"
+              width="12"
+              height="12"
               viewBox="0 0 16 16"
               fill="none"
               aria-hidden="true"
@@ -327,7 +328,6 @@ export default function HomePage() {
               />
             </svg>
           </span>
-          <span className="brand-sub">by Chiranth D Nandi &middot; B.Tech CSE (AI&amp;ML &apos;2028)</span>
         </a>
 
         <button
@@ -381,7 +381,7 @@ export default function HomePage() {
           </div>
         </section>
 
-        <section id="console" className="console-card" aria-label="Interactive TracePulse demo console">
+        <section id="console" className="console-card" aria-label="Interactive tail-sampling and RCA demo console">
           <div className="console-head">
             <span className="mesh-chip">mesh: {DEMO_MANIFEST.mesh_label}</span>
             <span className="storage-badge">{DEMO_MANIFEST.disclaimers.storage}</span>
@@ -614,7 +614,7 @@ export default function HomePage() {
                   className={`btn ${replayMode === "tail" ? "btn-accent" : ""}`}
                   onClick={() => setReplayMode("tail")}
                 >
-                  TracePulse Adaptive Tail
+                  Adaptive Tail-Sampling
                 </button>
               </div>
             </div>
@@ -805,11 +805,11 @@ export default function HomePage() {
             </ol>
 
             <h3 className="sec-title" style={{ marginTop: 20, marginBottom: 8 }}>
-              Naive OTel Collector Wrapper vs TracePulse
+              Naive OTel Collector Wrapper vs Adaptive Tail Sampler
             </h3>
             <table>
               <thead>
-                <tr><th>Dimension</th><th>OTel Wrapper</th><th>TracePulse</th></tr>
+                <tr><th>Dimension</th><th>OTel Wrapper</th><th>Adaptive Tail Sampler</th></tr>
               </thead>
               <tbody>
                 <tr><td>Memory</td><td>Unbounded growth</td><td>Bounded + priority eviction</td></tr>

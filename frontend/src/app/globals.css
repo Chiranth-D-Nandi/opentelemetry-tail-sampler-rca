@@ -64,7 +64,8 @@ a {
 }
 
 .page-wrap {
-  max-width: 880px;
+  width: 80%;
+  max-width: 1280px;
   margin: 0 auto;
   padding: 0 20px 64px;
 }
@@ -82,23 +83,24 @@ a {
 .brand-link {
   text-decoration: none;
   display: inline-flex;
-  flex-direction: column;
-  gap: 2px;
+  align-items: baseline;
+  gap: 10px;
+  flex-wrap: wrap;
 }
 
 .brand-title {
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-  font-size: 15px;
-  font-weight: 700;
+  font-family: var(--font-serif);
+  font-size: 20px;
+  font-weight: 600;
   letter-spacing: -0.01em;
 }
 
 .brand-sub {
-  font-size: 11px;
-  text-transform: uppercase;
-  letter-spacing: 0.06em;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-family: var(--font-mono);
+  font-size: 12px;
   color: var(--muted);
 }
 
@@ -200,7 +202,7 @@ a {
 
 /* Console Card */
 .console-card {
-  max-width: 840px;
+  width: 100%;
   margin: 16px auto 0;
   background: var(--surface);
   border: 1px solid var(--border);
@@ -599,6 +601,7 @@ footer {
 }
 
 @media (max-width: 720px) {
+  .page-wrap { width: 100%; }
   .hero h1 { font-size: 30px; }
   .stats-strip { grid-template-columns: repeat(2, 1fr); }
   .wf-row { grid-template-columns: 140px 1fr 70px; }

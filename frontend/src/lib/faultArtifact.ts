@@ -14,10 +14,10 @@ export interface ReplayedScenario {
 export const FAULT_EVAL_ARTIFACT = {
   overall_top1_precision_pct: 100,
   overall_fault_recall_pct: 100,
-  head_5pct_recall_pct: 3.6,
+  head_5pct_recall_pct: 4.5,
   total_spans_evaluated: 3230,
-  total_spans_retained: 225,
-  storage_savings_pct: 93.03,
+  total_spans_retained: 181,
+  storage_savings_pct: 94.4,
   scenarios: [
     {
       scenario: "db_latency_spike",
