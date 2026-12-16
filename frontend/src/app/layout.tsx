@@ -2,14 +2,14 @@ import type { Metadata } from "next";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "TracePulse — Adaptive Tail-Sampling & Critical-Path RCA",
+  title: "TracePulse: Adaptive Tail-Sampling & Critical-Path RCA",
   description:
     "Go 1.24 zero-alloc OTLP ingestor, two-tier adaptive tail sampling, DAG critical-path RCA, GenAI span analytics, and ClickHouse OSS.",
   icons: {
     icon: "/favicon.svg",
   },
   openGraph: {
-    title: "TracePulse — It doesn't just show traces. It finds the culprit.",
+    title: "TracePulse: Adaptive OpenTelemetry tail-sampling and critical-path RCA.",
     description:
       "111/111 root causes found · 94.4% storage saved · zero-alloc Go OTLP engine.",
     images: [{ url: "/og.svg", width: 1200, height: 630 }],

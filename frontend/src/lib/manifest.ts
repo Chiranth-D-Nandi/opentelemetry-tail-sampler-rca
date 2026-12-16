@@ -11,11 +11,11 @@ export const DEMO_MANIFEST = {
   max_buffer_mb: 64,
   mesh_label: "api-gateway -> checkout -> payment · inventory -> postgres · ai-advisor (gen_ai)",
   disclaimers: {
-    mesh: "Simulated mesh, real engine — fault scenarios are scripted (chaos controller); see OTel Astronomy Shop for real-app testing.",
-    node: "Single free-tier node — the 116.9K spans/s, 256MB memory-ceiling and compression claims are repo-benchmark artifacts, not this VM.",
+    mesh: "Simulated mesh with a real engine, where fault scenarios are scripted via the chaos controller; see OTel Astronomy Shop for real-app testing.",
+    node: "Single free-tier node: the 116.9K spans/s, 256MB memory-ceiling, and compression figures are repo-benchmark artifacts rather than this VM.",
     storage: "ClickHouse OSS · single low-memory node · demo",
     limits:
-      "Free-tier demo: simulated mesh, real engine, open-source ClickHouse on one low-memory node (not ClickHouse Cloud, not sized for scale). Rates modest; faults scripted. Multi-replica tail sampling needs consistent trace-ID routing (docs/BENCHMARKS.md). Not an APM product.",
+      "Free-tier demo: simulated mesh, real engine, and open-source ClickHouse on one low-memory node (not ClickHouse Cloud, and not sized for scale). Rates are modest and faults are scripted. Multi-replica tail sampling requires consistent trace-ID routing (docs/BENCHMARKS.md). Not an APM product.",
   },
   scenarios: [
     {

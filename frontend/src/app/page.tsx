@@ -220,7 +220,7 @@ export default function HomePage() {
       } else if (r.status === 429) {
         setActionMsg("Rate limit reached (10/hr/IP). Try again later.");
       } else if (r.ok) {
-        setActionMsg(`Injected ${selectedScenario} — watch Incident feed update within ~5-10s.`);
+        setActionMsg(`Injected ${selectedScenario}, so the Incident feed will update within ~5-10s.`);
         setSelectedTraceId("");
       }
     } catch {
@@ -241,7 +241,7 @@ export default function HomePage() {
       } else if (r.status === 429) {
         setActionMsg("Flood rate limit reached (10/hr/IP).");
       } else if (r.ok) {
-        setActionMsg("Overload burst active (5s) — memory-bounded by design.");
+        setActionMsg("Overload burst active (5s), keeping memory bounded by design.");
       }
     } catch {
       setActionMsg("Backend unreachable during flood trigger.");
@@ -361,10 +361,10 @@ export default function HomePage() {
 
       <main>
         <section className="hero">
-          <h1>It doesn&apos;t just show traces. It finds the culprit.</h1>
+          <h1>Adaptive OpenTelemetry tail-sampling and critical-path RCA.</h1>
           <p className="hero-sub">
-            A live microservice mesh, deliberately breaking, with an engine that pinpoints the
-            failing service &mdash; while throwing away 90%+ of the noise.
+            A live microservice mesh under fault injection, paired with a Go engine that isolates the
+            failing leaf service while dropping 90%+ of healthy baseline spans.
           </p>
           <p className="hero-tech">
             Go 1.24 zero-alloc OTLP ingest &middot; bounded ring buffer &middot; EWMA/CUSUM + 2-tier
@@ -504,7 +504,7 @@ export default function HomePage() {
           {/* Ranked Culprits + Waterfall */}
           <div className="console-section">
             <div className="sec-head">
-              <h2 className="sec-title">Ranked culprits &amp; critical-path waterfall</h2>
+              <h3 className="panel-title">Span Waterfall for <span className="mono">{selectedTraceId}</span></h3>
               {selectedTraceId && <span className="mono" style={{ color: "var(--muted)" }}>{selectedTraceId}</span>}
             </div>
             {rankedCulprits.length > 0 && (
@@ -598,7 +598,7 @@ export default function HomePage() {
               <div>
                 <h2 className="sec-title">Head-vs-tail replay (replayed artifact)</h2>
                 <span className="sec-sub">
-                  Committed repo benchmark (benchmarks/results/fault_eval_results.json) &mdash; identical fault traces replayed
+                  Committed repo benchmark (benchmarks/results/fault_eval_results.json) with identical fault traces replayed
                 </span>
               </div>
               <div style={{ display: "flex", gap: 6 }}>
