@@ -123,6 +123,24 @@ func NewClickHouseStore(addr, database, user, password string, batchSize int, fl
 	if flushInterval <= 0 {
 		flushInterval = time.Second
 	}
+	if database != "" && database != "default" {
+		bootConn, err := clickhouse.Open(&clickhouse.Options{
+			Addr: []string{addr},
+			Auth: clickhouse.Auth{
+				Database: "default",
+				Username: user,
+				Password: password,
+			},
+			DialTimeout: 5 * time.Second,
+		})
+		if err == nil {
+			bctx, bcancel := context.WithTimeout(context.Background(), 5*time.Second)
+			_ = bootConn.Exec(bctx, "CREATE DATABASE IF NOT EXISTS `"+database+"`")
+			bcancel()
+			_ = bootConn.Close()
+		}
+	}
+
 	conn, err := clickhouse.Open(&clickhouse.Options{
 		Addr: []string{addr},
 		Auth: clickhouse.Auth{
@@ -483,6 +501,31 @@ WHERE active AND table = 'tracepulse_spans'
 		cs.CompressionRatio = float64(cs.UncompressedBytes) / float64(cs.CompressedBytes)
 	}
 	return cs, nil
+}
+
+// Ping verifies ClickHouse connectivity via SELECT 1.
+func (s *ClickHouseStore) Ping(ctx context.Context) error {
+	var one uint8
+	return s.conn.QueryRow(ctx, "SELECT 1").Scan(&one)
+}
+
+// Reset truncates demo tables and clears in-memory topology/buffer state.
+func (s *ClickHouseStore) Reset(ctx context.Context) error {
+	s.mu.Lock()
+	s.spanBuf = s.spanBuf[:0]
+	s.mu.Unlock()
+
+	s.topoMu.Lock()
+	s.topoAgg = make(map[[2]string]*topoBucket)
+	s.topoMu.Unlock()
+
+	for _, tbl := range []string{"tracepulse_spans", "tracepulse_red_1m", "tracepulse_incidents"} {
+		if err := s.conn.Exec(ctx, "TRUNCATE TABLE IF EXISTS "+tbl); err != nil {
+			return err
+		}
+	}
+	s.stored.Store(0)
+	return nil
 }
 
 // Close flushes all pending spans and closes the ClickHouse connection.

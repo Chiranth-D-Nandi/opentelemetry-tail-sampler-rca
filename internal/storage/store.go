@@ -62,6 +62,8 @@ type Store interface {
 	GetTrace(ctx context.Context, traceID string) ([]model.SpanRecord, error)
 	GetTopology(ctx context.Context, since time.Duration) ([]TopologyEdge, error)
 	GetCompressionStats(ctx context.Context) (CompressionStats, error)
+	Ping(ctx context.Context) error
+	Reset(ctx context.Context) error
 	Flush(ctx context.Context) error
 	Close() error
 }

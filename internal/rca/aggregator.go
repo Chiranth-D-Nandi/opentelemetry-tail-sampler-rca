@@ -80,6 +80,13 @@ func NewIncidentAggregator(window time.Duration, tbl *intern.Table, tracker *sta
 	}
 }
 
+// Reset clears all buffered observations from the sliding RCA window.
+func (a *IncidentAggregator) Reset() {
+	a.mu.Lock()
+	a.obs = a.obs[:0]
+	a.mu.Unlock()
+}
+
 // RecordAnomalousTrace ingests an anomalous trace's DAG analysis and GenAI summary
 // into the sliding RCA window.
 func (a *IncidentAggregator) RecordAnomalousTrace(

@@ -156,3 +156,26 @@ func (r *RingBuffer) FillRatio() float64 {
 func (r *RingBuffer) Stats() (ingested, shed uint64) {
 	return r.ingested.Load(), r.shed.Load()
 }
+
+// Reset drains any queued spans (returning them to the pool) and zeroes counters.
+func (r *RingBuffer) Reset() {
+	for {
+		select {
+		case sp := <-r.prioCh:
+			model.ReleaseSpan(sp)
+		default:
+			goto drainNormal
+		}
+	}
+drainNormal:
+	for {
+		select {
+		case sp := <-r.normalCh:
+			model.ReleaseSpan(sp)
+		default:
+			r.ingested.Store(0)
+			r.shed.Store(0)
+			return
+		}
+	}
+}

@@ -267,3 +267,14 @@ func (t *Tracker) Get(svc, op intern.ID) (Snapshot, bool) {
 func (t *Tracker) TrackedOperations() int64 {
 	return t.ops.Load()
 }
+
+// Reset clears all per-(service, operation) baselines, histograms, EWMA, and CUSUM state.
+func (t *Tracker) Reset() {
+	for i := range t.shards {
+		sh := &t.shards[i]
+		sh.mu.Lock()
+		sh.m = make(map[Key]*opBaseline, 32)
+		sh.mu.Unlock()
+	}
+	t.ops.Store(0)
+}

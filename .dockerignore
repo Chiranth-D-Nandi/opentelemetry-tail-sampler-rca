@@ -1,0 +1,7 @@
+.git
+frontend/node_modules
+frontend/.next
+frontend/out
+benchmarks/results/*.pprof
+*.exe
+AUDIT_REPORT.md

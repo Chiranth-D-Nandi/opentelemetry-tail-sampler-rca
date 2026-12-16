@@ -12,6 +12,11 @@ build/
 *.pprof
 benchmarks/results/k8s_rendered.yaml
 
+# Node / Next.js frontend
+frontend/node_modules/
+frontend/.next/
+frontend/out/
+
 # Environment & IDE
 .env
 .env.*

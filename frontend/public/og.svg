@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 630" width="1200" height="630">
+  <rect width="1200" height="630" fill="#FAFAF9" />
+  <rect x="64" y="64" width="1072" height="502" rx="12" fill="#FFFFFF" stroke="#E4E4E7" stroke-width="2" />
+  <rect x="64" y="64" width="16" height="502" rx="4" fill="#0F6B4F" />
+  <text x="128" y="168" fill="#0F6B4F" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="24" font-weight="700">TRACEPULSE · GO 1.24 + CLICKHOUSE OSS</text>
+  <text x="128" y="264" fill="#18181B" font-family="Georgia, serif" font-size="60" font-weight="700">It doesn't just show traces.</text>
+  <text x="128" y="336" fill="#18181B" font-family="Georgia, serif" font-size="60" font-weight="700">It finds the culprit.</text>
+  <text x="128" y="424" fill="#3F3F46" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="28" font-weight="600">111/111 root causes found · 94.4% storage saved · zero-alloc Go</text>
+  <text x="128" y="502" fill="#71717A" font-family="Inter, sans-serif" font-size="22">Adaptive Tail-Sampling &amp; Critical-Path RCA · by Chiranth D Nandi</text>
+</svg>

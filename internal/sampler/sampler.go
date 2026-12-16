@@ -276,6 +276,30 @@ func (s *Sampler) recordDecision(d model.SamplingDecision, spanCount int, retain
 	s.promDecisions.WithLabelValues(string(d)).Inc()
 }
 
+// Reset clears all sampling counters, decision maps, token-bucket rate state,
+// and underlying EWMA/CUSUM/histogram baselines.
+func (s *Sampler) Reset() {
+	if s.tracker != nil {
+		s.tracker.Reset()
+	}
+	s.rateMu.Lock()
+	s.effectiveRate = s.cfg.TargetBaselineRate
+	s.windowSpans = 0
+	s.windowStart = time.Now()
+	s.rateMu.Unlock()
+	s.promRate.Set(s.cfg.TargetBaselineRate)
+
+	s.tracesEval.Store(0)
+	s.tracesRetain.Store(0)
+	s.tracesDrop.Store(0)
+	s.spansEval.Store(0)
+	s.spansRetain.Store(0)
+
+	s.decMu.Lock()
+	s.decisions = make(map[model.SamplingDecision]uint64)
+	s.decMu.Unlock()
+}
+
 // Stats returns a snapshot of tail-sampling effectiveness and storage savings.
 func (s *Sampler) Stats() DecisionStats {
 	evalT := s.tracesEval.Load()

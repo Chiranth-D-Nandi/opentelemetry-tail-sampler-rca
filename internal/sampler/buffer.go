@@ -185,3 +185,22 @@ func (tb *TraceBuffer) DrainReady(now time.Time, forceAll bool) []*TraceEntry {
 func (tb *TraceBuffer) Stats() (bytes int64, traces int64, evicted uint64) {
 	return tb.totalBytes.Load(), tb.activeTraces.Load(), tb.evictedTraces.Load()
 }
+
+// Reset drains and releases all buffered traces and zeroes buffer accounting.
+func (tb *TraceBuffer) Reset() {
+	for i := 0; i < numShards; i++ {
+		sh := &tb.shards[i]
+		sh.mu.Lock()
+		for _, e := range sh.entries {
+			for _, sp := range e.Spans {
+				model.ReleaseSpan(sp)
+			}
+		}
+		sh.entries = make(map[[16]byte]*TraceEntry, 64)
+		sh.bytes = 0
+		sh.mu.Unlock()
+	}
+	tb.totalBytes.Store(0)
+	tb.activeTraces.Store(0)
+	tb.evictedTraces.Store(0)
+}

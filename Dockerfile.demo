@@ -1,0 +1,25 @@
+FROM golang:1.24-alpine AS builder
+ENV GOTOOLCHAIN=auto
+WORKDIR /src
+COPY go.mod go.sum ./
+RUN go mod download
+COPY . .
+RUN CGO_ENABLED=0 GOOS=linux go build -ldflags="-s -w" -o /out/tracepulse ./cmd/tracepulse
+
+FROM clickhouse/clickhouse-server:24.8-alpine
+RUN apk add --no-cache bash
+COPY --from=builder /out/tracepulse /usr/local/bin/tracepulse
+COPY deploy/demo/clickhouse-tiny.xml /etc/clickhouse-server/config.d/tiny.xml
+COPY deploy/demo/entrypoint.sh /usr/local/bin/demo-entrypoint.sh
+RUN chmod +x /usr/local/bin/demo-entrypoint.sh
+
+ENV DEMO_MODE=true \
+    PORT=8080 \
+    CLICKHOUSE_HOST=127.0.0.1 \
+    CLICKHOUSE_PORT=9000 \
+    CLICKHOUSE_DB=tracepulse_demo \
+    CLICKHOUSE_USER=demo \
+    BACKGROUND_SPANS_PER_SEC=100
+
+EXPOSE 8080
+ENTRYPOINT ["/usr/local/bin/demo-entrypoint.sh"]

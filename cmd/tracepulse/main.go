@@ -10,12 +10,14 @@ import (
 	"os"
 	"os/signal"
 	"runtime/debug"
+	"strconv"
 	"sync"
 	"syscall"
 	"time"
 
 	"github.com/prometheus/client_golang/prometheus"
 	"github.com/tracepulse/tracepulse/internal/api"
+	"github.com/tracepulse/tracepulse/internal/demo"
 	"github.com/tracepulse/tracepulse/internal/ingest"
 	"github.com/tracepulse/tracepulse/internal/intern"
 	"github.com/tracepulse/tracepulse/internal/model"
@@ -48,6 +50,27 @@ func main() {
 		softMemMB      = flag.Int64("gomemlimit-mb", 220, "Go runtime soft memory limit in MiB")
 	)
 	flag.Parse()
+
+	demoMode := os.Getenv("DEMO_MODE") == "true"
+	if demoMode {
+		if port := os.Getenv("PORT"); port != "" {
+			*apiAddr = ":" + port
+		}
+		if chHost := os.Getenv("CLICKHOUSE_HOST"); chHost != "" {
+			chPort := envOr("CLICKHOUSE_PORT", "9000")
+			*chAddr = net.JoinHostPort(chHost, chPort)
+		}
+		if *storageMode == "memory" && os.Getenv("CLICKHOUSE_HOST") != "" {
+			*storageMode = "clickhouse"
+		}
+		// Keep single-node 512MB container well within RSS budget alongside ClickHouse OSS.
+		if *maxBufferMB > 64 {
+			*maxBufferMB = 64
+		}
+		if *softMemMB > 160 {
+			*softMemMB = 160
+		}
+	}
 
 	if *softMemMB > 0 {
 		debug.SetMemoryLimit(*softMemMB * 1024 * 1024)
@@ -151,6 +174,24 @@ func main() {
 
 	// Start Query API & Web Explorer.
 	apiSrv := api.NewServer(store, ring, traceBuf, smp, rcaAgg, reg)
+	var demoCtrl *demo.Controller
+	if demoMode {
+		bgSPS := 100
+		if v := os.Getenv("BACKGROUND_SPANS_PER_SEC"); v != "" {
+			if n, err := strconv.Atoi(v); err == nil && n > 0 {
+				bgSPS = n
+			}
+		}
+		readOnly := os.Getenv("DEMO_READONLY") == "true"
+		resetToken := os.Getenv("DEMO_RESET_TOKEN")
+		var err error
+		demoCtrl, err = demo.NewController(context.Background(), "127.0.0.1"+*grpcAddr, bgSPS, readOnly, resetToken)
+		if err != nil {
+			log.Fatalf("failed to start demo mesh controller: %v", err)
+		}
+		apiSrv.SetDemoController(demoCtrl)
+		log.Printf("DEMO_MODE enabled (bg_sps=%d, readonly=%v)", bgSPS, readOnly)
+	}
 	httpAPISrv := &http.Server{Addr: *apiAddr, Handler: apiSrv}
 	go func() {
 		log.Printf("Query API & Web Explorer listening on %s", *apiAddr)
@@ -175,6 +216,9 @@ func main() {
 	shutCtx, cancel := context.WithTimeout(context.Background(), 15*time.Second)
 	defer cancel()
 
+	if demoCtrl != nil {
+		demoCtrl.Close()
+	}
 	grpcSrv.GracefulStop()
 	_ = otlpHTTPSrv.Shutdown(shutCtx)
 	_ = httpAPISrv.Shutdown(shutCtx)

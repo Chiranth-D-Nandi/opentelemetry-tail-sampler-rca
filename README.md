@@ -6,6 +6,10 @@ TracePulse is a native Go 1.24+ distributed tracing engine supporting OTLP/gRPC 
 
 ---
 
+## Live Demo
+
+- **Interactive Demo Runbook**: See [DEMO.md](DEMO.md) for the **$0.00/mo** Vercel (`frontend/`) + Render Free Docker (`Dockerfile.demo` with Go + ClickHouse OSS) deployment. *(Simulated 8-service + `ai-advisor` mesh driving real OTLP into the real engine on a single free-tier node; repo benchmarks below are from dedicated load tests.)*
+
 ## Live Web Explorer
 
 ![TracePulse Web Explorer](docs/web_explorer.png)

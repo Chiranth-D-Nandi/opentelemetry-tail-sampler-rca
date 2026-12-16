@@ -208,5 +208,17 @@ func (m *MemoryStore) GetCompressionStats(_ context.Context) (CompressionStats, 
 	}, nil
 }
 
+func (m *MemoryStore) Ping(_ context.Context) error { return nil }
+
+func (m *MemoryStore) Reset(_ context.Context) error {
+	m.mu.Lock()
+	m.traceOrder = nil
+	m.traces = make(map[string][]model.SpanRecord, m.maxTraces)
+	m.topo = make(map[[2]string]*topoBucket)
+	m.mu.Unlock()
+	m.stored.Store(0)
+	return nil
+}
+
 func (m *MemoryStore) Flush(_ context.Context) error { return nil }
 func (m *MemoryStore) Close() error                  { return nil }
