@@ -1,8 +1,7 @@
 <clickhouse>
     <!-- Bind ClickHouse strictly to localhost inside the container -->
     <listen_host>127.0.0.1</listen_host>
-    <max_server_memory_usage>0</max_server_memory_usage>
-    <max_server_memory_usage_to_ram_ratio>0.85</max_server_memory_usage_to_ram_ratio>
+    <max_server_memory_usage>268435456</max_server_memory_usage>
     <max_concurrent_queries>16</max_concurrent_queries>
     <max_connections>32</max_connections>
     <mark_cache_size>33554432</mark_cache_size>

@@ -27,12 +27,17 @@ spec:
           args:
             - "--storage=clickhouse"
             - "--clickhouse-addr=$(CLICKHOUSE_ADDR)"
+            - "--clickhouse-db=$(CLICKHOUSE_DB)"
+            - "--clickhouse-user=$(CLICKHOUSE_USER)"
+            - "--clickhouse-password=$(CLICKHOUSE_PASSWORD)"
             - "--max-buffer-mb=$(MAX_BUFFER_MB)"
             - "--gomemlimit-mb=$(GOMEMLIMIT_MB)"
             - "--assembly-window=$(ASSEMBLY_WINDOW)"
           envFrom:
             - configMapRef:
                 name: tracepulse-config
+            - secretRef:
+                name: tracepulse-clickhouse-secret
           ports:
             - name: otlp-grpc
               containerPort: 4317

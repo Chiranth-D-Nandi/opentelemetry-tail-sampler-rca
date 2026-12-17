@@ -7,7 +7,11 @@ mkdir -p /var/lib/clickhouse /var/log/clickhouse-server /var/run/clickhouse-serv
 chown -R clickhouse:clickhouse /var/lib/clickhouse /var/log/clickhouse-server /var/run/clickhouse-server
 
 CH_USER="${CLICKHOUSE_USER:-demo}"
-CH_PASS="${CLICKHOUSE_PASSWORD:-tracepulse_demo_local}"
+CH_PASS="${CLICKHOUSE_PASSWORD:-}"
+if [[ -z "${CH_PASS}" ]]; then
+  echo "ERROR: CLICKHOUSE_PASSWORD must be set in DEMO_MODE (no default fallback password)." >&2
+  exit 1
+fi
 
 cat > /etc/clickhouse-server/users.d/demo-user.xml <<EOF
 <clickhouse>

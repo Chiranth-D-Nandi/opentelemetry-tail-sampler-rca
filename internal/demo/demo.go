@@ -6,6 +6,7 @@ import (
 	"math/rand"
 	"net"
 	"net/http"
+	"os"
 	"strings"
 	"sync"
 	"sync/atomic"
@@ -60,12 +61,15 @@ func (rl *RateLimiter) Allow(ip string) bool {
 	return true
 }
 
-// ClientIP extracts the client IP from X-Forwarded-For or RemoteAddr.
+// ClientIP extracts the client IP from RemoteAddr, only consulting X-Forwarded-For
+// when TRUSTED_PROXY=true is explicitly configured.
 func ClientIP(r *http.Request) string {
-	if xff := r.Header.Get("X-Forwarded-For"); xff != "" {
-		parts := strings.Split(xff, ",")
-		if ip := strings.TrimSpace(parts[0]); ip != "" {
-			return ip
+	if os.Getenv("TRUSTED_PROXY") == "true" {
+		if xff := r.Header.Get("X-Forwarded-For"); xff != "" {
+			parts := strings.Split(xff, ",")
+			if ip := strings.TrimSpace(parts[len(parts)-1]); ip != "" {
+				return ip
+			}
 		}
 	}
 	host, _, err := net.SplitHostPort(r.RemoteAddr)

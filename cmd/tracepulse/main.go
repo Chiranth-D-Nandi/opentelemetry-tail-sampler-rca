@@ -182,7 +182,8 @@ func main() {
 				bgSPS = n
 			}
 		}
-		readOnly := os.Getenv("DEMO_READONLY") == "true"
+		// Default public demo to read-only; require explicit DEMO_READONLY=false opt-in.
+		readOnly := os.Getenv("DEMO_READONLY") != "false"
 		resetToken := os.Getenv("DEMO_RESET_TOKEN")
 		var err error
 		demoCtrl, err = demo.NewController(context.Background(), "127.0.0.1"+*grpcAddr, bgSPS, readOnly, resetToken)

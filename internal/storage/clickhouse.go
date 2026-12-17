@@ -53,8 +53,8 @@ CREATE TABLE IF NOT EXISTS tracepulse_red_1m (
     bucket DateTime,
     service_name LowCardinality(String),
     operation_name LowCardinality(String),
-    requests UInt64,
-    errors UInt64,
+    requests SimpleAggregateFunction(sum, UInt64),
+    errors SimpleAggregateFunction(sum, UInt64),
     duration_state AggregateFunction(quantiles(0.5, 0.95, 0.99), Float64)
 ) ENGINE = AggregatingMergeTree()
 ORDER BY (service_name, operation_name, bucket)

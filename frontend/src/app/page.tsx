@@ -4,7 +4,9 @@ import React, { useCallback, useEffect, useMemo, useRef, useState } from "react"
 import { DEMO_MANIFEST } from "@/lib/manifest";
 import { FAULT_EVAL_ARTIFACT } from "@/lib/faultArtifact";
 
-const API_BASE = process.env.NEXT_PUBLIC_API_BASE_URL || "http://localhost:8080";
+const API_BASE =
+  process.env.NEXT_PUBLIC_API_BASE_URL ||
+  (process.env.NODE_ENV === "development" ? "http://localhost:8080" : "");
 
 interface SamplingStatsResponse {
   ingest?: { ingested_spans?: number; shed_spans?: number; fill_ratio?: number };
@@ -88,7 +90,10 @@ function decisionGateNote(decision: string): string {
 }
 
 export default function HomePage() {
-  const [dark, setDark] = useState(false);
+  const [dark, setDark] = useState(() =>
+    typeof document !== "undefined" &&
+    document.documentElement.getAttribute("data-theme") === "dark"
+  );
   const [drawerOpen, setDrawerOpen] = useState(false);
 
   const [loading, setLoading] = useState(true);
@@ -113,11 +118,6 @@ export default function HomePage() {
 
   const [replayMode, setReplayMode] = useState<"head" | "tail">("tail");
   const drawerCloseBtnRef = useRef<HTMLButtonElement | null>(null);
-
-  useEffect(() => {
-    const attr = document.documentElement.getAttribute("data-theme");
-    setDark(attr === "dark");
-  }, []);
 
   const toggleTheme = () => {
     const next = !dark;
@@ -367,7 +367,7 @@ export default function HomePage() {
             failing leaf service while dropping 90%+ of healthy baseline spans.
           </p>
           <p className="hero-tech">
-            Go 1.24 zero-alloc OTLP ingest &middot; bounded ring buffer &middot; EWMA/CUSUM + 2-tier
+            Go 1.26 zero-alloc OTLP ingest &middot; bounded ring buffer &middot; EWMA/CUSUM + 2-tier
             adaptive tail sampling &middot; DAG critical-path RCA &middot; GenAI-span aware &middot;
             ClickHouse OSS (single-node demo)
           </p>

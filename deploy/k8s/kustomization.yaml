@@ -4,6 +4,7 @@ namespace: tracepulse
 resources:
   - namespace.yaml
   - configmap.yaml
+  - clickhouse-secret.yaml
   - clickhouse-statefulset.yaml
   - tracepulse-deployment.yaml
   - tracepulse-service.yaml

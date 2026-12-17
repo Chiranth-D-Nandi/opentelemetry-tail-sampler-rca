@@ -8,7 +8,7 @@ data:
   GOMEMLIMIT_MB: "220"
   ASSEMBLY_WINDOW: "5s"
   CLICKHOUSE_ADDR: "clickhouse.tracepulse.svc.cluster.local:9000"
-  CLICKHOUSE_DB: "default"
+  CLICKHOUSE_DB: "tracepulse"
   prometheus-alerts.yaml: |
     groups:
       - name: tracepulse-alerts

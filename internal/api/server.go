@@ -4,6 +4,7 @@ import (
 	"encoding/json"
 	"io/fs"
 	"net/http"
+	"os"
 	"runtime"
 	"strconv"
 	"strings"
@@ -79,7 +80,11 @@ func (s *Server) SetDemoController(ctrl *demo.Controller) {
 
 func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	if s.demoCtrl != nil {
-		w.Header().Set("Access-Control-Allow-Origin", "*")
+		origin := os.Getenv("DEMO_CORS_ORIGIN")
+		if origin == "" {
+			origin = "*"
+		}
+		w.Header().Set("Access-Control-Allow-Origin", origin)
 		w.Header().Set("Access-Control-Allow-Methods", "GET, POST, OPTIONS")
 		w.Header().Set("Access-Control-Allow-Headers", "Content-Type, Authorization, X-Demo-Reset-Token")
 		if r.Method == http.MethodOptions {

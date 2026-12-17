@@ -23,11 +23,17 @@ func TestRateLimiterPerHour(t *testing.T) {
 func TestClientIPExtraction(t *testing.T) {
 	req, _ := http.NewRequest(http.MethodPost, "/demo/chaos", nil)
 	req.RemoteAddr = "10.0.0.5:12345"
+	req.Header.Set("X-Forwarded-For", "203.0.113.10, 10.0.0.5")
+
+	// Without TRUSTED_PROXY=true, X-Forwarded-For must be ignored.
+	t.Setenv("TRUSTED_PROXY", "")
+	if got := ClientIP(req); got != "10.0.0.5" {
+		t.Fatalf("got %q, want 10.0.0.5 when TRUSTED_PROXY is unset", got)
+	}
+
+	// With TRUSTED_PROXY=true, rightmost hop is used.
+	t.Setenv("TRUSTED_PROXY", "true")
 	if got := ClientIP(req); got != "10.0.0.5" {
 		t.Fatalf("got %q, want 10.0.0.5", got)
-	}
-	req.Header.Set("X-Forwarded-For", "203.0.113.10, 10.0.0.5")
-	if got := ClientIP(req); got != "203.0.113.10" {
-		t.Fatalf("got %q, want 203.0.113.10", got)
 	}
 }
