@@ -47,11 +47,11 @@ jobs:
       - name: Install
         run: npm ci --no-audit --no-fund
 
-      - name: Lint & Typecheck
-        run: npm run lint
-
       - name: Build
         run: npm run build
+
+      - name: Lint & Typecheck
+        run: npm run lint
 
   k8s-validate:
     runs-on: ubuntu-latest
