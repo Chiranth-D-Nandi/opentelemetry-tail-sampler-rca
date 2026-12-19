@@ -101,7 +101,16 @@ func main() {
 
 	var store storage.Store
 	if *storageMode == "clickhouse" {
-		chStore, err := storage.NewClickHouseStore(*chAddr, *chDB, *chUser, *chPass, 2000, time.Second)
+		var chStore *storage.ClickHouseStore
+		var err error
+		for attempt := 1; attempt <= 15; attempt++ {
+			chStore, err = storage.NewClickHouseStore(*chAddr, *chDB, *chUser, *chPass, 2000, time.Second)
+			if err == nil {
+				break
+			}
+			log.Printf("ClickHouse connect attempt %d/15 failed: %v (retrying in 2s)", attempt, err)
+			time.Sleep(2 * time.Second)
+		}
 		if err != nil {
 			log.Fatalf("failed to initialize ClickHouse store: %v", err)
 		}

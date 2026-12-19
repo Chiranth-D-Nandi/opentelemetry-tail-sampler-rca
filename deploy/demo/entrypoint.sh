@@ -64,25 +64,11 @@ free -m >&2 || true
 su -s /bin/sh clickhouse -c "exec clickhouse-server --config-file=/etc/clickhouse-server/config.xml -- --logger.console=1 --logger.level=warning" &
 CH_PID=$!
 
-# Wait for ClickHouse HTTP /ping readiness with strict 2s timeout (never hang)
-for i in $(seq 1 20); do
-  if ! kill -0 "${CH_PID}" 2>/dev/null; then
-    set +e
-    wait "${CH_PID}"
-    CH_RC=$?
-    set -e
-    echo "ClickHouse OSS exited during startup (exit_code=${CH_RC})." >&2
-    exit 1
-  fi
-  if wget -T 2 -qO- http://127.0.0.1:8123/ping 2>/dev/null | grep -q "Ok"; then
-    echo "ClickHouse OSS ready after ${i}s" >&2
-    break
-  fi
-  echo "Waiting for ClickHouse OSS /ping (${i}/20)..." >&2
-  sleep 1
-done
+# Brief head-start; tracepulse itself retries ClickHouse Ping/DDL for up to 30s.
+sleep 3
 
-echo "Starting tracepulse on 0.0.0.0:${PORT:-8080}..." >&2
+LISTEN_PORT="${PORT:-10000}"
+echo "Starting tracepulse on 0.0.0.0:${LISTEN_PORT}..." >&2
 
 # Start TracePulse Go engine in background so wait -n supervises both processes
 /usr/local/bin/tracepulse \
@@ -91,7 +77,7 @@ echo "Starting tracepulse on 0.0.0.0:${PORT:-8080}..." >&2
   --clickhouse-db="${CLICKHOUSE_DB:-tracepulse_demo}" \
   --clickhouse-user="${CH_USER}" \
   --clickhouse-password="${CH_PASS}" \
-  --api-addr="0.0.0.0:${PORT:-8080}" \
+  --api-addr="0.0.0.0:${LISTEN_PORT}" \
   --max-buffer-mb=64 \
   --gomemlimit-mb=160 \
   --assembly-window=5s \
