@@ -56,23 +56,31 @@ shutdown_all() {
 }
 trap 'shutdown_all; exit 0' TERM INT
 
+echo "Boot diagnostics: id=$(id) arch=$(uname -m)" >&2
+free -m >&2 || true
+
 # Start ClickHouse OSS bound to localhost only as clickhouse user
-su -s /bin/sh clickhouse -c "clickhouse-server --config-file=/etc/clickhouse-server/config.xml" &
+# Log directly to console (stdout/stderr) so Render captures every startup error.
+su -s /bin/sh clickhouse -c "exec clickhouse-server --config-file=/etc/clickhouse-server/config.xml -- --logger.console=1 --logger.level=warning" &
 CH_PID=$!
 
 # Wait for ClickHouse SELECT 1 readiness (fail fast if CH exits; allow 60s on 0.1 CPU)
 for i in $(seq 1 60); do
   if ! kill -0 "${CH_PID}" 2>/dev/null; then
-    echo "ClickHouse OSS exited during startup. Last 40 lines of clickhouse-server.err.log:" >&2
-    tail -n 40 /var/log/clickhouse-server/clickhouse-server.err.log >&2 || true
+    set +e
+    wait "${CH_PID}"
+    CH_RC=$?
+    set -e
+    echo "ClickHouse OSS exited during startup (exit_code=${CH_RC})." >&2
+    tail -n 40 /var/log/clickhouse-server/clickhouse-server.err.log >&2 2>/dev/null || true
     exit 1
   fi
   if clickhouse-client --host 127.0.0.1 --port 9000 --user "${CH_USER}" --password "${CH_PASS}" -q "SELECT 1" >/dev/null 2>&1; then
     break
   fi
   if [[ "$i" -eq 60 ]]; then
-    echo "ClickHouse OSS failed to become ready within 60s. Last 40 lines of clickhouse-server.err.log:" >&2
-    tail -n 40 /var/log/clickhouse-server/clickhouse-server.err.log >&2 || true
+    echo "ClickHouse OSS failed to become ready within 60s." >&2
+    tail -n 40 /var/log/clickhouse-server/clickhouse-server.err.log >&2 2>/dev/null || true
     shutdown_all
     exit 1
   fi
