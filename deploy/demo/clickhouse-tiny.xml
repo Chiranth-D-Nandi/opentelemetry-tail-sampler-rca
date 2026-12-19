@@ -1,11 +1,18 @@
 <clickhouse>
-    <!-- Bind ClickHouse strictly to localhost inside the container -->
+    <!-- Strictly loopback only; no external ports -->
     <listen_host>127.0.0.1</listen_host>
+    <http_port>8123</http_port>
+    <tcp_port>9000</tcp_port>
+    <mysql_port remove="1" />
+    <postgresql_port remove="1" />
+    <interserver_http_port remove="1" />
+
+    <!-- Explicit server-wide memory cap inside 512 MiB container -->
     <max_server_memory_usage>268435456</max_server_memory_usage>
-    <max_concurrent_queries>16</max_concurrent_queries>
-    <max_connections>32</max_connections>
-    <mark_cache_size>33554432</mark_cache_size>
-    <uncompressed_cache_size>16777216</uncompressed_cache_size>
+    <max_concurrent_queries>12</max_concurrent_queries>
+    <max_connections>24</max_connections>
+    <mark_cache_size>16777216</mark_cache_size>
+    <uncompressed_cache_size>8388608</uncompressed_cache_size>
     <background_pool_size>2</background_pool_size>
     <background_schedule_pool_size>2</background_schedule_pool_size>
     <background_move_pool_size>1</background_move_pool_size>
@@ -15,4 +22,20 @@
         <number_of_free_entries_in_pool_to_execute_optimize_entire_partition>2</number_of_free_entries_in_pool_to_execute_optimize_entire_partition>
     </merge_tree>
     <mlock_executable>false</mlock_executable>
+
+    <!-- Disable heavy internal system.*_log tables that OOM 512 MiB containers -->
+    <query_log remove="1" />
+    <query_thread_log remove="1" />
+    <trace_log remove="1" />
+    <text_log remove="1" />
+    <metric_log remove="1" />
+    <asynchronous_metric_log remove="1" />
+    <part_log remove="1" />
+    <error_log remove="1" />
+    <background_schedule_pool_log remove="1" />
+    <processors_profile_log remove="1" />
+    <session_log remove="1" />
+    <asynchronous_insert_log remove="1" />
+    <latency_log remove="1" />
+    <backup_log remove="1" />
 </clickhouse>

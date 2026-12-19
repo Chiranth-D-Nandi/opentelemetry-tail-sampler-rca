@@ -6,7 +6,7 @@ COPY . .
 RUN CGO_ENABLED=0 GOOS=linux go build -ldflags="-s -w" -o /out/tracepulse ./cmd/tracepulse
 
 FROM clickhouse/clickhouse-server:26.8-alpine
-RUN apk add --no-cache bash
+RUN apk add --no-cache bash wget && rm -f /etc/clickhouse-server/config.d/docker_related_config.xml
 COPY --from=builder /out/tracepulse /usr/local/bin/tracepulse
 COPY deploy/demo/clickhouse-tiny.xml /etc/clickhouse-server/config.d/tiny.xml
 COPY deploy/demo/entrypoint.sh /usr/local/bin/demo-entrypoint.sh

@@ -64,7 +64,7 @@ free -m >&2 || true
 su -s /bin/sh clickhouse -c "exec clickhouse-server --config-file=/etc/clickhouse-server/config.xml -- --logger.console=1 --logger.level=warning" &
 CH_PID=$!
 
-# Wait for ClickHouse SELECT 1 readiness (fail fast if CH exits; allow 60s on 0.1 CPU)
+# Wait for ClickHouse HTTP /ping readiness using lightweight wget (avoids spawning heavy clickhouse-client)
 for i in $(seq 1 60); do
   if ! kill -0 "${CH_PID}" 2>/dev/null; then
     set +e
@@ -72,20 +72,21 @@ for i in $(seq 1 60); do
     CH_RC=$?
     set -e
     echo "ClickHouse OSS exited during startup (exit_code=${CH_RC})." >&2
-    tail -n 40 /var/log/clickhouse-server/clickhouse-server.err.log >&2 2>/dev/null || true
     exit 1
   fi
-  if clickhouse-client --host 127.0.0.1 --port 9000 --user "${CH_USER}" --password "${CH_PASS}" -q "SELECT 1" >/dev/null 2>&1; then
+  if wget -qO- http://127.0.0.1:8123/ping 2>/dev/null | grep -q "Ok\."; then
+    echo "ClickHouse OSS ready after ${i}s" >&2
     break
   fi
   if [[ "$i" -eq 60 ]]; then
     echo "ClickHouse OSS failed to become ready within 60s." >&2
-    tail -n 40 /var/log/clickhouse-server/clickhouse-server.err.log >&2 2>/dev/null || true
     shutdown_all
     exit 1
   fi
   sleep 1
 done
+
+echo "Starting tracepulse on :${PORT:-8080}..." >&2
 
 # Start TracePulse Go engine in background so wait -n supervises both processes
 /usr/local/bin/tracepulse \
