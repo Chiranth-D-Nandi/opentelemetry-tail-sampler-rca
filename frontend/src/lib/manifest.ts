@@ -5,55 +5,73 @@ export interface ScenarioSpec {
   anomaly_type: string;
 }
 
-export const DEMO_MANIFEST = {
-  name: "TracePulse Live Demo",
-  background_spans_per_sec: 100,
-  max_buffer_mb: 64,
-  mesh_label: "api-gateway -> checkout -> payment · inventory -> postgres · ai-advisor (gen_ai)",
-  disclaimers: {
-    mesh: "Simulated mesh with a real engine, where fault scenarios are scripted via the chaos controller; see OTel Astronomy Shop for real-app testing.",
-    node: "Single free-tier node: the 116.9K spans/s, 256MB memory-ceiling, and compression figures are repo-benchmark artifacts rather than this VM.",
-    storage: "ClickHouse OSS · single low-memory node · demo",
-    limits:
-      "Free-tier demo: simulated mesh, real engine, and open-source ClickHouse on one low-memory node (not ClickHouse Cloud, and not sized for scale). Rates are modest and faults are scripted. Multi-replica tail sampling requires consistent trace-ID routing (docs/BENCHMARKS.md). Not an APM product.",
+export const FAULT_SCENARIOS: ScenarioSpec[] = [
+  {
+    id: "db_latency_spike",
+    label: "Database slowdown",
+    expected_culprit: "inventory-db",
+    anomaly_type: "LATENCY_SPIKE",
   },
-  scenarios: [
-    {
-      id: "db_latency_spike",
-      label: "inventory-db +350ms",
-      expected_culprit: "inventory-db",
-      anomaly_type: "LATENCY_SPIKE",
-    },
-    {
-      id: "payment_error_burst",
-      label: "payment-service 25% 500s",
-      expected_culprit: "payment-service",
-      anomaly_type: "ERROR_BURST",
-    },
-    {
-      id: "retry_storm",
-      label: "checkout -> payment retry storm x5",
-      expected_culprit: "payment-service",
-      anomaly_type: "RETRY_STORM",
-    },
-    {
-      id: "cascading_timeout",
-      label: "upstream timeout cascade",
-      expected_culprit: "inventory-db",
-      anomaly_type: "CASCADING_TIMEOUT",
-    },
-    {
-      id: "genai_prefill_stall",
-      label: "ai-advisor prefill stall (TTFT x4)",
-      expected_culprit: "ai-advisor",
-      anomaly_type: "GENAI_STALL",
-    },
-  ] as ScenarioSpec[],
-  repo_benchmarks: {
-    burst_spans_per_sec: "116.9K",
-    ingest_p99_ms: "7.12",
-    rca_top1: "111/111",
-    storage_reduction_pct: "94.4",
-    decode_allocs: "0 allocs/op",
+  {
+    id: "payment_error_burst",
+    label: "Payment error burst",
+    expected_culprit: "payment-service",
+    anomaly_type: "ERROR_BURST",
   },
-} as const;
+  {
+    id: "retry_storm",
+    label: "Retry storm",
+    expected_culprit: "payment-service",
+    anomaly_type: "RETRY_STORM",
+  },
+  {
+    id: "cascading_timeout",
+    label: "Cascading timeout",
+    expected_culprit: "inventory-db",
+    anomaly_type: "CASCADING_TIMEOUT",
+  },
+  {
+    id: "genai_prefill_stall",
+    label: "AI advisor prefill stall",
+    expected_culprit: "ai-advisor",
+    anomaly_type: "GENAI_STALL",
+  },
+];
+
+export const VERDICT_META: Record<string, { label: string; gate: string; tone: "accent" | "crit" | "warn" | "neutral" }> = {
+  RETAIN_ERROR: {
+    label: "Kept — error status",
+    gate: "Error status or HTTP 5xx",
+    tone: "crit",
+  },
+  RETAIN_LATENCY_TAIL: {
+    label: "Kept — latency outlier",
+    gate: "> 1.5x dynamic p99 baseline",
+    tone: "warn",
+  },
+  RETAIN_CUSUM_DRIFT: {
+    label: "Kept — CUSUM drift",
+    gate: "One-sided CUSUM alarm active",
+    tone: "warn",
+  },
+  RETAIN_STRUCTURAL_ANOMALY: {
+    label: "Kept — structural anomaly",
+    gate: "Span count > 3x baseline or retry loop",
+    tone: "warn",
+  },
+  RETAIN_GENAI_ANOMALY: {
+    label: "Kept — GenAI anomaly",
+    gate: "TTFT prefill stall or tool retry loop",
+    tone: "accent",
+  },
+  SAMPLE_BASELINE: {
+    label: "Kept — baseline sample",
+    gate: "Tier-2 deterministic xxhash budget",
+    tone: "neutral",
+  },
+  DROP_BASELINE: {
+    label: "Dropped — healthy baseline",
+    gate: "Outside Tier-2 sampling budget",
+    tone: "neutral",
+  },
+};

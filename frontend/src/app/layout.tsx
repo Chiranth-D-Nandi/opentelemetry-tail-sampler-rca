@@ -1,20 +1,35 @@
 import type { Metadata } from "next";
+import { IBM_Plex_Mono, IBM_Plex_Sans } from "next/font/google";
 import "./globals.css";
+
+const plexSans = IBM_Plex_Sans({
+  subsets: ["latin"],
+  weight: ["400", "500", "600", "700"],
+  variable: "--font-plex-sans",
+  display: "swap",
+});
+
+const plexMono = IBM_Plex_Mono({
+  subsets: ["latin"],
+  weight: ["400", "500"],
+  variable: "--font-plex-mono",
+  display: "swap",
+});
 
 export const metadata: Metadata = {
   metadataBase: new URL(
     process.env.NEXT_PUBLIC_SITE_URL || "https://opentelemetry-tail-sampler-rca.vercel.app"
   ),
-  title: "OpenTelemetry Tail Sampler & Root-Cause Analysis",
+  title: "TracePulse — Distributed Systems & Root-Cause Analysis",
   description:
-    "Go zero-alloc OTLP ingestor, two-tier adaptive tail sampling, DAG critical-path RCA, GenAI span analytics, and ClickHouse OSS.",
+    "A Go engine that ingests OpenTelemetry spans, retains the traces that prove a fault, and names the leaf service responsible.",
   icons: {
     icon: "/favicon.svg",
   },
   openGraph: {
-    title: "OpenTelemetry Tail Sampler & Root-Cause Analysis",
+    title: "TracePulse — I build systems that explain their own failures.",
     description:
-      "111/111 root causes found · 94.4% storage saved · zero-alloc Go OTLP engine.",
+      "111 / 111 top-1 RCA across five scripted fault scenarios. 94.4% storage reduction on combined replay.",
     images: [{ url: "/og.svg", width: 1200, height: 630 }],
   },
 };
@@ -25,15 +40,9 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" suppressHydrationWarning>
+    <html lang="en" className={`${plexSans.variable} ${plexMono.variable}`} suppressHydrationWarning>
       <head>
         <meta name="color-scheme" content="light dark" />
-        <link rel="preconnect" href="https://fonts.googleapis.com" />
-        <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
-        <link
-          href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Source+Serif+4:wght@600;700&display=swap"
-          rel="stylesheet"
-        />
         <script
           dangerouslySetInnerHTML={{
             __html: `
