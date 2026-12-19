@@ -266,6 +266,60 @@ export function Console() {
       )}
 
       <div className="console-panels">
+        <div className="sub-panel" style={{ minHeight: 0 }}>
+          <div className="panel-head">
+            <h3 className="panel-title">Live container vs repo benchmark</h3>
+            <span className="panel-sub">Observed runtime counters alongside AMD Ryzen 7 7840HS artifact</span>
+          </div>
+          <div style={{ overflowX: "auto" }}>
+            <table className="tradeoff-table">
+              <thead>
+                <tr style={{ fontSize: 11, color: "var(--muted)", textAlign: "left" }}>
+                  <th style={{ padding: "4px 6px" }}>Metric</th>
+                  <th style={{ padding: "4px 6px" }}>Live backend</th>
+                  <th style={{ padding: "4px 6px" }}>Repo benchmark</th>
+                </tr>
+              </thead>
+              <tbody className="mono" style={{ fontSize: 12 }}>
+                <tr>
+                  <td>Ingested / Shed spans</td>
+                  <td>
+                    {stats?.ingest?.ingested_spans?.toLocaleString() ?? "--"} /{" "}
+                    {stats?.ingest?.shed_spans?.toLocaleString() ?? "--"}
+                  </td>
+                  <td>468,000 / 0 (4s burst)</td>
+                </tr>
+                <tr>
+                  <td>Go Heap / Sys / GCs</td>
+                  <td>
+                    {stats?.runtime
+                      ? `${stats.runtime.heap_alloc_mb?.toFixed(1)} MB / ${stats.runtime.sys_mb?.toFixed(1)} MB / ${stats.runtime.num_gc}`
+                      : "--"}
+                  </td>
+                  <td>69.2 MB / 110.2 MB / 38</td>
+                </tr>
+                <tr>
+                  <td>Buffer used / watermark</td>
+                  <td>
+                    {stats?.buffer
+                      ? `${((stats.buffer.bytes ?? 0) / (1024 * 1024)).toFixed(2)} MB / 64 MB (${stats.buffer.active_traces ?? 0} traces)`
+                      : "--"}
+                  </td>
+                  <td>128 MB watermark</td>
+                </tr>
+                <tr>
+                  <td>Storage engine / ratio</td>
+                  <td>
+                    {stats?.storage
+                      ? `${stats.storage.backend} (${(stats.storage.compression_ratio ?? 1).toFixed(2)}x)`
+                      : "--"}
+                  </td>
+                  <td>ClickHouse MergeTree (ZSTD(3))</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
         <DecisionFeed
           incidents={incidents}
           activeTraceId={activeTraceId}

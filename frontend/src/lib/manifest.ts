@@ -32,7 +32,7 @@ export const FAULT_SCENARIOS: ScenarioSpec[] = [
   },
   {
     id: "genai_prefill_stall",
-    label: "AI advisor prefill stall",
+    label: "LLM advisor prefill stall",
     expected_culprit: "ai-advisor",
     anomaly_type: "GENAI_STALL",
   },

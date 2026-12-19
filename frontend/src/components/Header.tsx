@@ -15,11 +15,18 @@ export function Header() {
             aria-label="Chiranth D Nandi portfolio, opens in new tab"
           >
             by Chiranth D Nandi (B.Tech CSE(AI&amp;ML&apos;2028))
-            <svg width="11" height="11" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" aria-hidden="true">
               <path
-                d="M4.5 11.5L11.5 4.5M11.5 4.5H6M11.5 4.5V10"
+                d="M14 5h5v5M19 5l-9 9"
                 stroke="currentColor"
-                strokeWidth="1.5"
+                strokeWidth="1.8"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              />
+              <path
+                d="M19 13v5a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2h5"
+                stroke="currentColor"
+                strokeWidth="1.8"
                 strokeLinecap="round"
                 strokeLinejoin="round"
               />

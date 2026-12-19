@@ -113,12 +113,12 @@ a { color: inherit; }
 
 .site-byline {
   font-family: var(--font-mono);
-  font-size: 12px;
+  font-size: 13.5px;
   color: var(--muted);
   text-decoration: none;
   display: inline-flex;
   align-items: center;
-  gap: 4px;
+  gap: 5px;
 }
 
 .site-byline:hover {
