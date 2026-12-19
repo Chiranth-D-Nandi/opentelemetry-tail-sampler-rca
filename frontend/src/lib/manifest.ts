@@ -40,37 +40,37 @@ export const FAULT_SCENARIOS: ScenarioSpec[] = [
 
 export const VERDICT_META: Record<string, { label: string; gate: string; tone: "accent" | "crit" | "warn" | "neutral" }> = {
   RETAIN_ERROR: {
-    label: "Kept — error status",
+    label: "Kept: error status",
     gate: "Error status or HTTP 5xx",
     tone: "crit",
   },
   RETAIN_LATENCY_TAIL: {
-    label: "Kept — latency outlier",
+    label: "Kept: latency outlier",
     gate: "> 1.5x dynamic p99 baseline",
     tone: "warn",
   },
   RETAIN_CUSUM_DRIFT: {
-    label: "Kept — CUSUM drift",
+    label: "Kept: CUSUM drift",
     gate: "One-sided CUSUM alarm active",
     tone: "warn",
   },
   RETAIN_STRUCTURAL_ANOMALY: {
-    label: "Kept — structural anomaly",
+    label: "Kept: structural anomaly",
     gate: "Span count > 3x baseline or retry loop",
     tone: "warn",
   },
   RETAIN_GENAI_ANOMALY: {
-    label: "Kept — GenAI anomaly",
+    label: "Kept: GenAI anomaly",
     gate: "TTFT prefill stall or tool retry loop",
     tone: "accent",
   },
   SAMPLE_BASELINE: {
-    label: "Kept — baseline sample",
+    label: "Kept: baseline sample",
     gate: "Tier-2 deterministic xxhash budget",
     tone: "neutral",
   },
   DROP_BASELINE: {
-    label: "Dropped — healthy baseline",
+    label: "Dropped: healthy baseline",
     gate: "Outside Tier-2 sampling budget",
     tone: "neutral",
   },

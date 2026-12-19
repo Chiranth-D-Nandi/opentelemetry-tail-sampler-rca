@@ -17,24 +17,24 @@ function fmtTime(iso?: string): string {
 function anomalyChip(type: string): { label: string; tone: "crit" | "warn" | "accent" } {
   switch (type) {
     case "ERROR_BURST":
-      return { label: "Kept — error burst", tone: "crit" };
+      return { label: "Kept: error burst", tone: "crit" };
     case "RETRY_STORM":
-      return { label: "Kept — retry storm", tone: "warn" };
+      return { label: "Kept: retry storm", tone: "warn" };
     case "CASCADING_TIMEOUT":
-      return { label: "Kept — timeout cascade", tone: "crit" };
+      return { label: "Kept: timeout cascade", tone: "crit" };
     case "GENAI_STALL":
-      return { label: "Kept — GenAI stall", tone: "accent" };
+      return { label: "Kept: GenAI stall", tone: "accent" };
     default:
-      return { label: "Kept — latency outlier", tone: "warn" };
+      return { label: "Kept: latency outlier", tone: "warn" };
   }
 }
 
 export function DecisionFeed({ incidents, activeTraceId, onSelectTrace }: DecisionFeedProps) {
   return (
-    <div className="panel" aria-live="polite">
+    <div className="sub-panel" aria-live="polite">
       <div className="panel-head">
-        <h3 className="panel-title">Decision feed</h3>
-        <span className="panel-sub">Newest first, updated every 2s</span>
+        <h3 className="panel-title">Sampling decisions</h3>
+        <span className="panel-sub">Updated every 2s</span>
       </div>
 
       {incidents.length === 0 ? (

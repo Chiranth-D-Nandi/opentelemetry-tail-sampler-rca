@@ -134,7 +134,7 @@ export function Console() {
         });
       } else {
         setFloodSummary(
-          "Offered 10x background traffic for 5s. Healthy spans are shed before errors and anomalies while the buffer stays within its watermark."
+          "Offered 10x background traffic for 5s so healthy spans are shed before errors and anomalies while the buffer stays within its watermark."
         );
         void poll();
       }
@@ -182,115 +182,98 @@ export function Console() {
   const offline = status === "offline";
 
   return (
-    <section id="console" className="section">
-      <div className="container">
-        <h2 className="section-h2">Watch it isolate a failure.</h2>
-        <p className="section-sub">
-          Pick a failure mode, then read the engine decision: which traces it kept, which it
-          dropped, and which service it blamed.
-        </p>
-
-        <div className="console-grid">
-          <div className="card console-controls">
-            <h3 className="panel-title" style={{ marginBottom: 14 }}>
-              Inject a fault
-            </h3>
-
-            <label htmlFor="failure-mode" className="field-label">
-              Failure mode
-            </label>
-            <select
-              id="failure-mode"
-              className="select-control"
-              value={scenario}
-              onChange={(e) => setScenario(e.target.value)}
-              disabled={busy}
-            >
-              {FAULT_SCENARIOS.map((s) => (
-                <option key={s.id} value={s.id}>
-                  {s.label} — {s.id}
-                </option>
-              ))}
-            </select>
-
-            <div className="control-stack">
-              <button
-                type="button"
-                className="btn btn-primary"
-                disabled={busy || offline}
-                onClick={handleRunFault}
-              >
-                Run fault
-              </button>
-              <button
-                type="button"
-                className="btn"
-                disabled={busy || offline}
-                onClick={handleFlood}
-              >
-                Overload test (5s)
-              </button>
-              <button
-                type="button"
-                className="btn btn-ghost"
-                disabled={busy}
-                onClick={handleReset}
-              >
-                Reset run
-              </button>
-            </div>
-
-            {offline && (
-              <InlineAlert
-                message="Live engine unreachable."
-                tone="warn"
-                retryLabel="Retry"
-                onRetry={() => void poll()}
-              />
-            )}
-
-            {actionAlert && (
-              <InlineAlert
-                message={actionAlert.message}
-                tone={actionAlert.tone}
-                onRetry={actionAlert.retry}
-                onDismiss={() => setActionAlert(null)}
-              />
-            )}
-
-            {floodSummary && (
-              <p className="footnote" style={{ color: "var(--ink)", marginTop: 12 }}>
-                {floodSummary}
-                {stats?.ingest?.shed_spans !== undefined && (
-                  <span className="mono" style={{ display: "block", marginTop: 4, color: "var(--muted)" }}>
-                    shed spans: {stats.ingest.shed_spans.toLocaleString()}
-                  </span>
-                )}
-              </p>
-            )}
-
-            <div className="status-row">
-              <StatusPill status={status} />
-              <span>last reset: {lastReset}</span>
-            </div>
-
-            <p className="footnote">
-              Faults are scripted into a realistic mesh; ingestion, sampling, storage, and RCA are
-              the real engine.
-            </p>
-          </div>
-
-          <div className="console-evidence">
-            <DecisionFeed
-              incidents={incidents}
-              activeTraceId={activeTraceId}
-              onSelectTrace={loadTrace}
-            />
-            <RootCause spans={spans} />
-            <Waterfall spans={spans} traceId={activeTraceId} stats={stats} />
-          </div>
+    <div id="console" className="card console-card">
+      <div className="console-head">
+        <h2 className="panel-title">Live fault injection</h2>
+        <div className="status-inline">
+          <StatusPill status={status} />
+          {offline && <span className="mono status-sub">engine unreachable</span>}
+          <span className="mono status-sub">reset: {lastReset}</span>
         </div>
       </div>
-    </section>
+
+      <div className="console-controls-row">
+        <label htmlFor="failure-mode" className="sr-only">
+          Failure mode
+        </label>
+        <select
+          id="failure-mode"
+          className="select-control"
+          value={scenario}
+          onChange={(e) => setScenario(e.target.value)}
+          disabled={busy}
+        >
+          {FAULT_SCENARIOS.map((s) => (
+            <option key={s.id} value={s.id}>
+              {s.label} ({s.id})
+            </option>
+          ))}
+        </select>
+
+        <button
+          type="button"
+          className="btn btn-primary"
+          disabled={busy || offline}
+          onClick={handleRunFault}
+        >
+          Run fault
+        </button>
+        <button
+          type="button"
+          className="btn"
+          disabled={busy || offline}
+          onClick={handleFlood}
+        >
+          Overload test, 5s
+        </button>
+        <button
+          type="button"
+          className="btn btn-ghost"
+          disabled={busy}
+          onClick={handleReset}
+        >
+          Reset run
+        </button>
+      </div>
+
+      {offline && (
+        <InlineAlert
+          message="Live engine unreachable."
+          tone="warn"
+          retryLabel="Retry"
+          onRetry={() => void poll()}
+        />
+      )}
+
+      {actionAlert && (
+        <InlineAlert
+          message={actionAlert.message}
+          tone={actionAlert.tone}
+          onRetry={actionAlert.retry}
+          onDismiss={() => setActionAlert(null)}
+        />
+      )}
+
+      {floodSummary && (
+        <p className="footnote" style={{ color: "var(--ink)", marginTop: 10 }}>
+          {floodSummary}
+          {stats?.ingest?.shed_spans !== undefined && (
+            <span className="mono" style={{ marginLeft: 8, color: "var(--muted)" }}>
+              shed: {stats.ingest.shed_spans.toLocaleString()}
+            </span>
+          )}
+        </p>
+      )}
+
+      <div className="console-panels">
+        <DecisionFeed
+          incidents={incidents}
+          activeTraceId={activeTraceId}
+          onSelectTrace={loadTrace}
+        />
+        <RootCause spans={spans} />
+        <Waterfall spans={spans} traceId={activeTraceId} stats={stats} />
+      </div>
+    </div>
   );
 }

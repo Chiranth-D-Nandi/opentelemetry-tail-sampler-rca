@@ -1,10 +1,17 @@
 import type { Metadata } from "next";
-import { IBM_Plex_Mono, IBM_Plex_Sans } from "next/font/google";
+import { IBM_Plex_Mono, IBM_Plex_Sans, Source_Serif_4 } from "next/font/google";
 import "./globals.css";
+
+const sourceSerif = Source_Serif_4({
+  subsets: ["latin"],
+  weight: ["500", "600"],
+  variable: "--font-serif",
+  display: "swap",
+});
 
 const plexSans = IBM_Plex_Sans({
   subsets: ["latin"],
-  weight: ["400", "500", "600", "700"],
+  weight: ["400", "500", "600"],
   variable: "--font-plex-sans",
   display: "swap",
 });
@@ -18,18 +25,18 @@ const plexMono = IBM_Plex_Mono({
 
 export const metadata: Metadata = {
   metadataBase: new URL(
-    process.env.NEXT_PUBLIC_SITE_URL || "https://opentelemetry-tail-sampler-rca.vercel.app"
+    process.env.NEXT_PUBLIC_SITE_URL || "https://opentelemetry-tail-sampler.vercel.app"
   ),
-  title: "TracePulse — Distributed Systems & Root-Cause Analysis",
+  title: "OpenTelemetry Tail Sampler and Root-Cause Analysis",
   description:
-    "A Go engine that ingests OpenTelemetry spans, retains the traces that prove a fault, and names the leaf service responsible.",
+    "Two-tier adaptive tail sampling and DAG critical-path RCA for OpenTelemetry traces, backed by Go and ClickHouse.",
   icons: {
-    icon: "/favicon.svg",
+    icon: [{ url: "/ha.png", type: "image/png" }],
   },
   openGraph: {
-    title: "TracePulse — I build systems that explain their own failures.",
+    title: "OpenTelemetry Tail Sampler and Root-Cause Analysis",
     description:
-      "111 / 111 top-1 RCA across five scripted fault scenarios. 94.4% storage reduction on combined replay.",
+      "Two-tier adaptive tail sampling and DAG critical-path RCA for OpenTelemetry traces, backed by Go and ClickHouse.",
     images: [{ url: "/og.svg", width: 1200, height: 630 }],
   },
 };
@@ -40,7 +47,11 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" className={`${plexSans.variable} ${plexMono.variable}`} suppressHydrationWarning>
+    <html
+      lang="en"
+      className={`${sourceSerif.variable} ${plexSans.variable} ${plexMono.variable}`}
+      suppressHydrationWarning
+    >
       <head>
         <meta name="color-scheme" content="light dark" />
         <script
@@ -48,7 +59,7 @@ export default function RootLayout({
             __html: `
               (function() {
                 try {
-                  var saved = localStorage.getItem('tp-theme');
+                  var saved = localStorage.getItem('ots-theme');
                   var prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
                   if (saved === 'dark' || (!saved && prefersDark)) {
                     document.documentElement.setAttribute('data-theme', 'dark');

@@ -4,25 +4,9 @@ export function Footer() {
   return (
     <footer className="site-footer">
       <div className="container">
-        <div className="footer-top">
-          <div>
-            <strong style={{ color: "var(--ink)" }}>TracePulse</strong> — a Go systems project by
-            Chiranth D Nandi.{" "}
-            <span>TracePulse is a project proof, not a hosted observability product.</span>
-          </div>
-          <div className="mono" style={{ fontSize: 11 }}>
-            <a
-              href="https://github.com/Chiranth-D-Nandi/opentelemetry-tail-sampler-rca"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="text-link"
-            >
-              github.com/Chiranth-D-Nandi/opentelemetry-tail-sampler-rca
-            </a>{" "}
-            · Apache-2.0 · &copy; 2026
-          </div>
-        </div>
+        <div className="footer-title">OpenTelemetry Tail Sampler and Root-Cause Analysis</div>
         <div className="footer-links">
+          <span>View my other live projects:</span>
           <a href="https://finance-graph-rag.vercel.app" target="_blank" rel="noopener noreferrer">
             finance-graph-rag.vercel.app
           </a>
