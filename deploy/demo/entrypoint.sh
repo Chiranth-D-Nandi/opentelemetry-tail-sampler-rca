@@ -60,17 +60,19 @@ trap 'shutdown_all; exit 0' TERM INT
 su -s /bin/sh clickhouse -c "clickhouse-server --config-file=/etc/clickhouse-server/config.xml" &
 CH_PID=$!
 
-# Wait for ClickHouse SELECT 1 readiness (fail fast if CH exits)
-for i in $(seq 1 30); do
+# Wait for ClickHouse SELECT 1 readiness (fail fast if CH exits; allow 60s on 0.1 CPU)
+for i in $(seq 1 60); do
   if ! kill -0 "${CH_PID}" 2>/dev/null; then
-    echo "ClickHouse OSS exited during startup" >&2
+    echo "ClickHouse OSS exited during startup. Last 40 lines of clickhouse-server.err.log:" >&2
+    tail -n 40 /var/log/clickhouse-server/clickhouse-server.err.log >&2 || true
     exit 1
   fi
   if clickhouse-client --host 127.0.0.1 --port 9000 --user "${CH_USER}" --password "${CH_PASS}" -q "SELECT 1" >/dev/null 2>&1; then
     break
   fi
-  if [[ "$i" -eq 30 ]]; then
-    echo "ClickHouse OSS failed to become ready within 30s" >&2
+  if [[ "$i" -eq 60 ]]; then
+    echo "ClickHouse OSS failed to become ready within 60s. Last 40 lines of clickhouse-server.err.log:" >&2
+    tail -n 40 /var/log/clickhouse-server/clickhouse-server.err.log >&2 || true
     shutdown_all
     exit 1
   fi
